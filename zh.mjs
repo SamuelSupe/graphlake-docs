@@ -17,6 +17,7 @@ export default {
     search: "搜索文档", searchAction: "搜索", searchHint: "例如 CSR、Bolt 或 source_unavailable",
     searchEmpty: "未找到匹配指南。试试更短的关键词。", searchMatches: "找到 {count} 篇相关指南",
     skip: "跳转到正文", copy: "复制", copied: "已复制", copyError: "请手动复制",
+    darkMode: "深色模式",
     footer: "资源", release: "发行说明",
   },
   home: {
@@ -46,7 +47,7 @@ export default {
       sections: [
         ["download", "1. 下载并校验", ({ code, releasePage }) => `
 <p>准备具备 <code>sudo</code> 权限、glibc 2.36 或更高版本的主机。<a href="${releasePage}">${release} 发行包</a>包含命令行工具、管理服务、已构建的工作台和 systemd 配置。运行 <code>uname -m</code> 确认架构，下载对应的压缩包和校验文件。</p>
-<p>v1.1.8 包含现代化模型工作区、无需业务校验时的直接发布、查询正确性和有界执行改进，以及更稳定的托管同步与集群恢复。双架构安装包均通过发布验收。</p>
+<p>v1.1.9 将查询期限应用于结果流消费，图探索续页校验 Delta 快照身份。已提交清单保留表结构时，托管副本可在旧 Parquet 文件缺失的情况下从源表全量重建。</p>
 ${packagesList("SHA-256 校验文件")}
 <p>也可以在下载目录执行以下命令。校验输出 <code>OK</code> 后，在同一个终端会话继续安装。</p>
 ${code("Shell", download)}`],
@@ -54,7 +55,7 @@ ${code("Shell", download)}`],
 <p>以下命令适用于首次安装。已有服务请先查看${link("upgrade", "升级步骤")}。如果手动下载了文件，请先将 <code>artifact</code> 设为去掉 <code>.tar.gz</code> 的文件名，并完成校验。版本目录存放二进制和网页，<code>/var/lib/graphlake</code> 下的 catalog 存放模型和服务状态。</p>
 ${code("Shell", install)}`],
         ["start", "3. 初始化并启动", ({ code }) => `
-<p>按提示设置 <code>admin</code> 密码。每个 catalog 初始化一次认证。服务启动后执行两项探测。</p>
+<p>按提示为 <code>admin</code> 输入并确认 15–128 个字符的密码。每个 catalog 初始化一次认证。服务启动后执行两项探测。</p>
 ${code("Shell", start)}
 <p><code>/healthz</code> 返回当前运行的构建版本，<code>/readyz</code> 返回服务就绪状态。启动失败时，用 <code>sudo journalctl -u graphlake -n 80 --no-pager</code> 查看日志。</p>`],
         ["open", "4. 打开工作台", ({ code, link }) => `
@@ -194,7 +195,7 @@ ${code("Cypher", workbenchPath)}`],
 </ol>
 ${code("JSON", '{"account_id":1}')}
 <p>遇到参数错误时，检查输入是否为 JSON 对象，键名是否用双引号包裹并与语句中 <code>$</code> 后的名称一致。参数框在选择 Cypher 后显示。<strong>查询范围</strong>用于图范围过滤条件与快照时间；<strong>高级选项</strong>用于超时、保留完整结果、新鲜度策略与已发布 CSR。<strong>超时（毫秒）</strong>留空时使用服务端默认值。</p>
-<figure>${image("query-parameters", "英文查询工作台将 account_id 设为 1，表格显示 Alice、Bob 和金额 12.25")}<figcaption>旧版控制台截图。v1.1.8 中点击编辑器下方的<strong>Cypher 参数</strong>填写 JSON 对象。</figcaption></figure>
+<figure>${image("query-parameters", "英文查询工作台将 account_id 设为 1，表格显示 Alice、Bob 和金额 12.25")}<figcaption>旧版控制台截图。当前版本点击编辑器下方的<strong>Cypher 参数</strong>填写 JSON 对象。</figcaption></figure>
 <p>其他错误码和复验方法见<a href="../troubleshoot/#query">查询报错排查</a>。</p>`],
         ["views", "切换查询结果视图", () => `
 <p>通过结果区域上方的标签页查看查询结果或已发布的图结构。</p>
@@ -214,7 +215,7 @@ ${code("JSON", '{"account_id":1}')}
 <p>每次展开查找选中节点的一跳邻居。若还有匹配项，点击<strong>加载下一页</strong>可为同一节点加入下一批。要向外再走一跳，请选中新加入的节点再展开。<strong>表格</strong>和<strong>原始响应</strong>读取的是查询执行结果。模型版本切换后，重新运行查询再继续探索。</p>
 <figure>${image("query-neighbors", "英文图探索画布显示 Alice 到 Bob 到 Carol，选中 Bob 后可看到出边和 Transfer 展开筛选")}<figcaption>展开 Bob 的转账出边后，Carol 加入画布。标签页上方的行数统计对应查询执行结果。</figcaption></figure>`],
         ["export", "处理大结果集", ({ link, ref }) => `
-<p>工作台显示有界预览。无需继续的查询可以取消。需要完整结果时，使用具备查询和导出权限的账号运行前打开<strong>高级选项 → 保留完整结果</strong>，下载 Arrow IPC。探索大图时使用过滤条件、跳数限制与资源限制。</p>
+<p>工作台显示有界预览。无需继续的查询可以取消。需要完整结果时，使用具备查询和导出权限的账号运行前打开<strong>高级选项 → 保留完整结果</strong>，下载 Arrow IPC。重新执行并导出会再次读取来源。导出票据有效期为 60 秒，只能领取一次。开始下载后，连续 60 秒无进展会释放下载槽。探索大图时使用过滤条件、跳数限制与资源限制。</p>
 <p>应用可使用 HTTP、Bolt、Gremlin WebSocket、CLI 或嵌入式 Rust。更多信息见${ref("docs/reference.zh-CN.md#查询语义与资源控制", "查询语义与协议")}和${ref("docs/reference.zh-CN.md#整图算法", "整图算法")}，包括最短路径、PageRank、社区发现等。</p>
 <p>查看可运行的最短路径、PageRank 和连通分量示例，参见${link("algorithms", "图算法与 CSR")}。</p>`],
       ],
@@ -242,7 +243,7 @@ ${code("JSON", '{"account_id":1}')}
 <figure>${image("local-sync-settings", "英文创建本地表界面显示 id 被选为主键，增量水位为 updated_seq")}<figcaption>左侧勾选要加载的列，右侧为 <code>id</code> 勾选主键。</figcaption></figure>`],
         ["status", "查看同步状态与加载历史", ({ code, image }) => `
 <p>进入当前模型的<strong>本地表与同步</strong>，按表名或来源找到表。卡片显示最新任务状态、最近成功行数、刷新策略、下次刷新时间和最近全量对账时间。顶部的<strong>副本已就绪</strong>统计已有可用快照的表。</p>
-<figure>${image("local-tables", "英文同步面板显示 accounts_local 的同步状态、下次刷新以及加载历史入口")}<figcaption>在表卡片上查看当次状态和下次运行时间，也可以打开刷新配置与加载历史。</figcaption></figure>
+<figure>${image("local-tables", "v1.1.9 英文本地表面板显示 transfers_local 的 4 行已提交记录及定时刷新计划")}<figcaption>在表卡片上查看当次状态和下次运行时间，也可以打开刷新配置与加载历史。</figcaption></figure>
 <p>点击表卡片上的<strong>加载历史</strong>（Load history），查看最近 20 次任务的刷新方式、触发来源、状态、耗时和行数。<strong>本次读取</strong>可能包含重读的水位边界行，<strong>提交后总计</strong>是副本合并后的行数。任务失败时，在表卡片或历史中查看报错，再按<a href="../troubleshoot/#sync">同步故障排查</a>处理。</p>
 <details class="example-details"><summary>用 SQLite 样例试一次增量更新</summary>
 <p>首次加载显示三行后，在样例数据库上执行以下命令。对 <code>accounts_local</code> 点击<strong>立即同步</strong>，再打开<strong>加载历史</strong>。重读窗口为默认值零时，本次读取两行（水位 <code>3</code> 和 <code>4</code>），提交后副本共有三行。</p>
@@ -252,11 +253,11 @@ ${code("Shell", syncDemoUpdate)}
         ["use-copy", "让图模型读取本地副本", () => `
 <p>副本就绪后，选择<strong>更多操作 → 加入模型数据源</strong>，再在节点或边的来源映射中选择 <code>local_&lt;名称&gt;.data</code>。若已有映射直接使用同一张外部表，可以点<strong>切换映射到本地</strong>。核对映射字段，保存草稿，再校验并发布，查询即可使用副本。</p>`],
         ["recovery", "维护快照", ({ ref }) => `
-<p>加载在发布前失败时，上一份已提交副本仍可读取。备份完整 catalog，包括 <code>.graphlake-local/</code>。Worker 读取副本时必须能访问同一绝对路径。恢复、存储和并发限制见${ref("docs/local-tables.zh-CN.md", "本地表参考")}。</p>`],
+<p>加载在发布前失败时，上一份已提交副本仍可读取。文件模式下停机备份整个 catalog，包括 <code>.graphlake-local/</code>。Worker 读取文件副本需要相同的绝对路径。恢复、存储和并发限制见${ref("docs/local-tables.zh-CN.md", "本地表参考")}。</p>`],
         ["managed", "在 HA 集群使用托管快照", ({ code, link }) => `
 <p>在${link("cluster", "启用 Coordinator 故障接管的集群")}中，通过共享集群配置开启托管本地表。Coordinator 和 Worker 使用同一 etcd 命名空间与 S3 兼容存储前缀，Worker 可直接从对象存储读取托管快照。</p>
 ${code("YAML", "managed_local_tables: true\nlocal_snapshot_retention_seconds: 86400\nlocal_snapshot_gc_grace_seconds: 300")}
-<p>新建并加载托管表，将模型切换到 <code>local-table://&lt;表 UUID&gt;</code> 引用并发布。迁移期间已有映射可继续读取文件副本。GraphLake 回收符合条件的旧代次，并保留查询或备份仍在使用的快照。托管同步取消或超时后，执行槽仍会保留至实际后台工作结束。桶生命周期规则适用于未完成的分段上传和非当前对象版本，活跃对象由 GraphLake 管理。</p>`],
+<p>新建并加载托管表，将模型切换到 <code>local-table://&lt;表 UUID&gt;</code> 引用并发布。迁移期间已有映射可继续读取文件副本。GraphLake 回收符合条件的旧代次，并保留查询或备份仍在使用的快照。已提交清单包含表结构时，即使旧 Parquet 文件缺失，也可以从来源全量重建。增量加载需要上一代数据。备份时将控制 JSON 和匹配的 <code>local-&lt;id&gt;</code> 目录一同保存。托管同步取消或超时后，执行槽仍会保留至实际后台工作结束。桶生命周期规则适用于未完成的分段上传和非当前对象版本，活跃对象由 GraphLake 管理。</p>`],
       ],
     },
     mcp: {
@@ -266,7 +267,7 @@ ${code("YAML", "managed_local_tables: true\nlocal_snapshot_retention_seconds: 86
         ["enable", "开启 MCP 查询和建模服务", ({ image, link }) => `
 <ol>
   <li>管理员先在${link("access", "权限管理")}为目标账号勾选<strong>允许接入 MCP</strong>，并授予所需的模型操作权限。</li>
-  <li>打开<strong>运行配置 → MCP 服务</strong>，按需打开<strong>启用查询服务</strong>和<strong>启用建模服务</strong>。两项默认关闭。可在查询区域设置返回行数上限和超时。</li>
+  <li>打开<strong>运行配置 → MCP 服务</strong>，按需打开<strong>启用查询服务</strong>和<strong>启用建模服务</strong>。两项默认关闭。MCP 默认预览上限为 100 行，默认超时为 10 秒，并受服务查询超时上限约束。</li>
   <li>点击<strong>保存 MCP 配置</strong>，设置立即生效。如果需要让客户端发布模型，还要单独开启<strong>允许发布模型</strong>，并给账号授予目标模型的<strong>发布</strong>权限。</li>
 </ol>
 <dl class="plain-list">

@@ -13,8 +13,8 @@ const groups = [
 ];
 const pages = groups.flatMap(([, slugs]) => slugs);
 const screenshotHeights = {
-  workbench: 948,
-  "local-tables": 805,
+  workbench: 720,
+  "local-tables": 720,
   "source-add": 861,
   "source-browser": 805,
   "local-sync-settings": 805,
@@ -53,6 +53,8 @@ const icons = {
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
   globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
   menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
+  moon: '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6.5 6.5 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',
   book: '<path d="M3 5h6c2 0 3 1 3 2 0-1 1-2 3-2h6v14h-6c-2 0-3 1-3 2 0-1-1-2-3-2H3zM12 7v13"/>',
   external: '<path d="M6 18 18 6M7 6h11v11"/>',
   sources: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',
@@ -82,7 +84,7 @@ function renderPage(locale, slug) {
   const link = (page, label = articles[page]?.title ?? ui.overview) => `<a href="${href(page)}">${label}</a>`;
   const ref = (path, label) => `<a href="${reference}/${path}">${label}</a>`;
   const code = (language, value) => `<div class="code-block"><div class="code-head"><span>${language}</span><button type="button" class="copy" data-copied="${ui.copied}" data-error="${ui.copyError}" hidden>${ui.copy}</button><span class="sr-only" role="status"></span></div><pre tabindex="0"><code>${escape(value)}</code></pre></div>`;
-  const image = (name, alt, eager = false) => `<a class="screenshot" href="${assets}${name}.jpg"><img src="${assets}${name}.jpg" width="1512" height="${screenshotHeights[name]}" alt="${escape(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}></a>`;
+  const image = (name, alt, eager = false) => `<a class="screenshot" href="${assets}${name}.jpg"><img src="${assets}${name}.jpg" width="${name === "workbench" || name === "local-tables" ? 1280 : 1512}" height="${screenshotHeights[name]}" alt="${escape(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}></a>`;
   const asset = (path, label) => `<a href="${assets}${path}" download>${label}</a>`;
   const context = { link, ref, code, image, asset, assets, releasePage };
 
@@ -150,10 +152,6 @@ function renderPage(locale, slug) {
   function landingPage() {
     return `<main class="landing" id="main" tabindex="-1">
       <section class="hero-band" aria-labelledby="overview">
-        <picture class="hero-art">
-          <source media="(max-width: 680px)" srcset="${assets}graph-layers-small.webp">
-          <img src="${assets}graph-layers.webp" width="2172" height="724" alt="" fetchpriority="high">
-        </picture>
         <div class="shell hero">
           <div class="hero-copy">
             <h1 id="overview">${home.title}</h1>
@@ -163,6 +161,7 @@ function renderPage(locale, slug) {
               <a class="button secondary" href="${href("install")}">${articles.install.title}</a>
             </div>
           </div>
+          <figure class="hero-visual">${image("workbench", home.workbenchAlt, true)}</figure>
         </div>
       </section>
       <div class="connector-band">
@@ -180,8 +179,7 @@ function renderPage(locale, slug) {
             ${svg(page)}<div><h3>${title}</h3><p>${body}</p><span class="step-link">${articles[page].title}${svg("arrow")}</span></div></a>`).join("")}</div>
         </section>
         <section class="landing-section use-cases" aria-labelledby="cases">
-          <div class="case-intro"><h2 id="cases">${articles["use-cases"].title}</h2>
-            <figure>${image("workbench", home.workbenchAlt)}</figure></div>
+          <h2 id="cases">${articles["use-cases"].title}</h2>
           <ul class="case-list">${articles["use-cases"].sections.map(([id, title]) => `<li><a class="case" href="${href("use-cases")}#${id}"><div><h3>${title}</h3><p>${home.cases[id]}</p></div>${svg("arrow")}</a></li>`).join("")}</ul>
         </section>
       </div>
@@ -202,11 +200,21 @@ function renderPage(locale, slug) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<script>
+try {
+  if (localStorage.getItem("graphlake:theme") === "dark") {
+    document.documentElement.dataset.theme = "dark";
+    document.querySelector('meta[name="color-scheme"]').content = "dark";
+  }
+} catch {}
+</script>
 <title>${escape(title)}</title>
 <meta name="description" content="${escape(description)}">
 <link rel="alternate" hreflang="en" href="${pageURL(current, "en", slug)}">
 <link rel="alternate" hreflang="zh-CN" href="${pageURL(current, "zh-CN", slug)}">
 <link rel="icon" href="${assets}graphlake-logo.png" type="image/png" sizes="512x512">
+<link rel="stylesheet" href="${assets}theme-tokens.css">
 <link rel="stylesheet" href="${assets}site.css">
 ${article ? "" : `<link rel="stylesheet" href="${assets}home.css">`}
 <script src="${assets}site.js" defer></script>
@@ -226,6 +234,9 @@ ${article ? "" : `<link rel="stylesheet" href="${assets}home.css">`}
       <a class="nav-search nav-icon" data-search-link href="${href("docs")}" aria-label="${ui.search}" title="${ui.search}">${svg("search")}</a>
       <a class="language-link" data-language href="${otherPage}" lang="${other}" hreflang="${other}" aria-label="${ui.language}">${svg("globe")}<span class="language-full">${ui.language}</span><span class="language-short" aria-hidden="true">${other === "en" ? "EN" : "中文"}</span></a>
       <a class="github" href="${repository}">GitHub${svg("external")}</a>
+      <button class="nav-icon theme-toggle" type="button" aria-label="${ui.darkMode}" title="${ui.darkMode}" aria-pressed="false" hidden>
+        ${svg("moon")}${svg("sun")}
+      </button>
     </nav>
   </div>
 </header>

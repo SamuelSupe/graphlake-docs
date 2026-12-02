@@ -54,9 +54,11 @@ if (navigator.clipboard) {
     button.hidden = false;
     button.addEventListener("click", async () => {
       clearTimeout(reset);
+      button.classList.remove("copied");
       try {
         await navigator.clipboard.writeText(code.textContent);
         button.textContent = button.dataset.copied;
+        button.classList.add("copied");
       } catch {
         button.textContent = button.dataset.error;
         const selection = getSelection();
@@ -68,6 +70,7 @@ if (navigator.clipboard) {
       status.textContent = button.textContent;
       reset = setTimeout(() => {
         button.textContent = label;
+        button.classList.remove("copied");
         status.textContent = "";
       }, 2000);
     });
@@ -141,3 +144,31 @@ if (docSearch) {
     if (!input.value.trim()) clearSearch();
   });
 }
+
+const themeToggle = document.querySelector(".theme-toggle");
+const themeRoot = document.documentElement;
+const themeMeta = document.querySelector('meta[name="color-scheme"]');
+const themeKey = "graphlake:theme";
+
+function applyTheme(theme) {
+  themeRoot.dataset.theme = theme;
+  themeMeta.content = theme;
+  themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
+}
+
+applyTheme(themeRoot.dataset.theme === "dark" ? "dark" : "light");
+themeToggle.hidden = false;
+themeToggle.addEventListener("click", () => {
+  const theme = themeRoot.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(theme);
+  try {
+    localStorage.setItem(themeKey, theme);
+  } catch {
+    // The current page still honors the user's choice.
+  }
+});
+window.addEventListener("storage", (event) => {
+  if (event.key === themeKey || event.key === null) {
+    applyTheme(event.newValue === "dark" ? "dark" : "light");
+  }
+});

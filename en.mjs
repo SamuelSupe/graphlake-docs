@@ -17,6 +17,7 @@ export default {
     search: "Search documentation", searchAction: "Search", searchHint: "Try CSR, Bolt, or source_unavailable",
     searchEmpty: "No matching guides. Try a shorter term.", searchMatches: "Matching guides ({count})",
     skip: "Skip to content", copy: "Copy", copied: "Copied", copyError: "Select to copy",
+    darkMode: "Dark mode",
     footer: "Resources", release: "Release notes",
   },
   home: {
@@ -46,7 +47,7 @@ export default {
       sections: [
         ["download", "1. Download and verify", ({ code, releasePage }) => `
 <p>Use a host with <code>sudo</code> access and glibc 2.36 or newer. The <a href="${releasePage}">${release} release</a> includes the CLI, the admin service, the built workbench, and systemd assets. Download the archive and checksum matching <code>uname -m</code>.</p>
-<p>Version 1.1.8 includes the redesigned model workspace, simplified publication for models without business validation, improved query correctness, bounded execution, and more resilient managed sync and cluster recovery. Both Linux architectures passed the release acceptance workflow.</p>
+<p>v1.1.9 applies query deadlines during result streaming, verifies Delta snapshot identity when paging through a graph, and can rebuild managed Parquet copies from a committed schema when an old data file is missing.</p>
 ${packagesList("SHA-256 checksum")}
 <p>Or use the following commands in a download directory. Continue after the checksum reports <code>OK</code>. Keep the same shell for the installation steps.</p>
 ${code("Shell", download)}`],
@@ -54,7 +55,7 @@ ${code("Shell", download)}`],
 <p>Use these commands for a fresh installation. For an existing service, follow the ${link("upgrade", "upgrade procedure")} first. If you downloaded the files manually, set <code>artifact</code> to the archive filename without <code>.tar.gz</code> and verify the checksum before continuing. The release directory holds the binaries and UI. The catalog under <code>/var/lib/graphlake</code> holds models and service state.</p>
 ${code("Shell", install)}`],
         ["start", "3. Initialize and start", ({ code }) => `
-<p>Choose the <code>admin</code> password when prompted. Initialize authentication once per catalog. Run both probes after starting the unit.</p>
+<p>Enter and confirm a password of 15–128 characters for <code>admin</code>. Initialize authentication once per catalog. Run both probes after starting the unit.</p>
 ${code("Shell", start)}
 <p><code>/healthz</code> reports the running build. <code>/readyz</code> reports service readiness. If startup fails, inspect <code>sudo journalctl -u graphlake -n 80 --no-pager</code>.</p>`],
         ["open", "4. Open the workbench", ({ code, link }) => `
@@ -194,7 +195,7 @@ ${code("Cypher", workbenchPath)}`],
 </ol>
 ${code("JSON", '{"account_id":1}')}
 <p>If the query reports a parameter error, check that you entered a JSON object with double-quoted keys and that each key matches the name after <code>$</code> in the statement. The parameter field appears when Cypher is selected. Use <strong>Query scope</strong> for graph-wide predicates and snapshot time. Open <strong>Advanced</strong> to configure the timeout, capture of full results, freshness policy, or published CSR. Leave <strong>Timeout (ms)</strong> empty to use the server default. See <a href="../troubleshoot/#query">Troubleshoot a query error</a> for other failure codes.</p>
-<figure>${image("query-parameters", "English Query workspace with account_id set to 1 and the Table tab showing Alice, Bob, and 12.25")}<figcaption>Earlier console screenshot. In v1.1.8, open <strong>Parameters</strong> below the editor to enter the JSON object.</figcaption></figure>`],
+<figure>${image("query-parameters", "English Query workspace with account_id set to 1 and the Table tab showing Alice, Bob, and 12.25")}<figcaption>Earlier console screenshot. Open <strong>Parameters</strong> below the editor to enter the JSON object.</figcaption></figure>`],
         ["views", "Switch result views", () => `
 <p>Use the tabs above the results to inspect the query output or the published schema.</p>
 <p>On small screens, the model header provides direct links to the workspaces available to you. An automatically fitted result graph adapts to changes in window size. Manual pan and zoom are preserved until you choose <strong>Fit graph to view</strong> or <strong>Reset view</strong>.</p>
@@ -213,7 +214,7 @@ ${code("JSON", '{"account_id":1}')}
 <p>Each expansion adds one hop around the selected node. If more matches are available, select <strong>Load next page</strong> to add another batch for the same node. To follow another hop, select one of the newly added nodes and expand it. <strong>Table</strong> and <strong>Raw response</strong> read from the query execution. If the model revision changes, rerun the query before continuing.</p>
 <figure>${image("query-neighbors", "English Graph view showing Alice to Bob to Carol, with Bob selected and the Outgoing Transfer expansion controls visible")}<figcaption>Bob’s outgoing transfer adds Carol to the graph. The row count above the tabs refers to the query execution.</figcaption></figure>`],
         ["export", "Work with larger results", ({ link, ref }) => `
-<p>The workbench shows a bounded preview. Use cancellation for a query you no longer need. For complete results, enable <strong>Advanced → Keep full results</strong> before running and download Arrow IPC with query and export permissions. Use filters, hop bounds, and resource limits to keep exploratory queries predictable.</p>
+<p>The workbench shows a bounded preview. Use cancellation for a query you no longer need. For complete results, enable <strong>Advanced → Keep full results</strong> before running and download Arrow IPC with query and export permissions. Re-executing for export reads the sources again. An export ticket expires after 60 seconds and can be used once. After the transfer begins, 60 seconds without progress releases the download slot. Use filters, hop bounds, and resource limits to keep exploratory queries predictable.</p>
 <p>Applications can use HTTP, Bolt, Gremlin WebSocket, the CLI, or embedded Rust. See the ${ref("docs/reference.zh-CN.md#查询语义与资源控制", "query and protocol reference")} and the ${ref("docs/reference.zh-CN.md#整图算法", "graph algorithms reference")} for shortest paths, PageRank, and community detection.</p>
 <p>For runnable shortest path, PageRank, and component examples, see ${link("algorithms", "Graph algorithms and CSR")}.</p>`],
       ],
@@ -241,7 +242,7 @@ ${code("JSON", '{"account_id":1}')}
 <figure>${image("local-sync-settings", "English Create local table dialog with id checked as the primary key and updated_seq selected for incremental refresh")}<figcaption>The left checkboxes select columns to load. The right checkbox marks <code>id</code> as the primary key.</figcaption></figure>`],
         ["status", "Check sync status and load history", ({ code, image }) => `
 <p>Open <strong>Local tables and sync</strong> for the selected model and find the table by name or source. The table card shows the latest job status, rows from the latest successful load, refresh policy, next refresh, and last full reconciliation. The <strong>Copy ready</strong> count tracks tables with a usable snapshot.</p>
-<figure>${image("local-tables", "English sync panel showing the status, next refresh time, and Load history action for accounts_local")}<figcaption>Use the table card to check the schedule and open refresh settings or load history.</figcaption></figure>
+<figure>${image("local-tables", "GraphLake 1.1.9 sync panel showing four committed rows and the schedule for transfers_local")}<figcaption>Use the table card to check the schedule and open refresh settings or load history.</figcaption></figure>
 <p>Select <strong>Load history</strong> on the table card for the last 20 runs. Each entry shows the mode, trigger, status, duration, and row counts. <strong>Rows read</strong> can include rows at the watermark boundary. <strong>Total after commit</strong> is the size of the resulting copy. If a run fails, read the error on the card or in history and follow the <a href="../troubleshoot/#sync">sync troubleshooting steps</a>.</p>
 <details class="example-details"><summary>Try an incremental update with the SQLite sample</summary>
 <p>After the first load shows three rows, run this command on the sample database. Select <strong>Sync now</strong> on <code>accounts_local</code> and open <strong>Load history</strong>. With the default lookback of zero, two rows are read (watermarks <code>3</code> and <code>4</code>), and the copy has three rows after commit.</p>
@@ -251,11 +252,11 @@ ${code("Shell", syncDemoUpdate)}
         ["use-copy", "Use the local copy in the graph", () => `
 <p>Once a copy is ready, select <strong>More actions → Add as model data source</strong> and pick <code>local_&lt;name&gt;.data</code> in a node or edge mapping. To replace mappings already using that exact external table, choose <strong>Switch mappings to local copy</strong>. Check the mapped columns, save the draft, validate it, and publish the model to direct queries to the copy.</p>`],
         ["recovery", "Maintain the snapshot", ({ ref }) => `
-<p>A failed load before publication leaves the prior committed copy available. Back up the entire catalog, including <code>.graphlake-local/</code>. Workers reading local copies need access at the same absolute path. See the ${ref("docs/local-tables.zh-CN.md", "local tables reference")} for recovery, storage, and concurrency limits.</p>`],
+<p>A failed load before publication leaves the prior committed copy available. For filesystem replicas, back up the entire catalog including <code>.graphlake-local/</code> while the standalone service is stopped. Workers reading filesystem replicas need the same absolute path. See the ${ref("docs/local-tables.zh-CN.md", "local tables reference")} for recovery, storage, and concurrency limits.</p>`],
         ["managed", "Use shared managed snapshots in HA", ({ code, link }) => `
 <p>In a ${link("cluster", "cluster with Coordinator failover")}, enable managed local tables in the shared cluster configuration. The Coordinators and Workers use the same etcd namespace and S3-compatible storage prefix. This lets Workers read managed snapshots from object storage.</p>
 ${code("YAML", "managed_local_tables: true\nlocal_snapshot_retention_seconds: 86400\nlocal_snapshot_gc_grace_seconds: 300")}
-<p>Create and load a new managed table, then switch the model to the <code>local-table://&lt;table UUID&gt;</code> reference and publish. Existing mappings can keep reading their file-backed copies during the transition. GraphLake reclaims eligible old generations and retains snapshots held by active queries or backups. Cancellation and timeouts keep a managed sync slot occupied until background work actually finishes. Apply bucket lifecycle rules to incomplete uploads and noncurrent object versions. Keep live object retention under GraphLake's control.</p>`],
+<p>Create and load a new managed table, then switch the model to the <code>local-table://&lt;table UUID&gt;</code> reference and publish. Existing mappings can keep reading their file-backed copies during the transition. GraphLake reclaims eligible old generations and retains snapshots held by active queries or backups. If a committed manifest still contains the schema, a full refresh can rebuild missing old Parquet files from the source. Incremental refresh needs the prior snapshot. Keep a control backup and its matching <code>local-&lt;id&gt;</code> directory together. Cancellation and timeouts keep a managed sync slot occupied until background work actually finishes. Apply bucket lifecycle rules to incomplete uploads and noncurrent object versions. Keep live object retention under GraphLake's control.</p>`],
       ],
     },
     mcp: {
@@ -265,7 +266,7 @@ ${code("YAML", "managed_local_tables: true\nlocal_snapshot_retention_seconds: 86
         ["enable", "Enable query and modeling services", ({ image, link }) => `
 <ol>
   <li>As an administrator, grant the account <strong>Allow MCP access</strong> and the required model actions in ${link("access", "Access Control")}.</li>
-  <li>Open <strong>Runtime Settings → MCP Services</strong>. Turn on <strong>Enable query service</strong>, <strong>Enable modeling service</strong>, or both. Both are off by default. Set the row limit and timeout for query requests as needed.</li>
+  <li>Open <strong>Runtime Settings → MCP Services</strong>. Turn on <strong>Enable query service</strong>, <strong>Enable modeling service</strong>, or both. Both are off by default. The default MCP preview limit is 100 rows, and the default timeout is 10 seconds. The service timeout can cap the MCP query timeout.</li>
   <li>Select <strong>Save MCP settings</strong>. Changes take effect immediately. To let an agent publish, separately enable <strong>Allow model publishing</strong> and give its account <strong>Publish</strong> on the target model.</li>
 </ol>
 <dl class="plain-list">

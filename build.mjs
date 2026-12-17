@@ -1,17 +1,26 @@
-import { cp, mkdir, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { posix } from "node:path";
 import { reference, repository, release, releasePage } from "./examples.mjs";
+import { landingPage } from "./home.mjs";
+import { network } from "./network.mjs";
 import en from "./en.mjs";
 import zh from "./zh.mjs";
 
+const versioned = {};
+for (const file of ["site.js", "site.css", "home.css", "theme-tokens.css"]) {
+  const data = await readFile(new URL(`./assets/${file}`, import.meta.url));
+  versioned[file] = `${file}?v=${createHash("sha256").update(data).digest("hex").slice(0, 10)}`;
+}
+
 const locales = { en, "zh-CN": zh };
 const groups = [
-  ["start", ["", "docs", "install", "first-model", "quickstart", "concepts"]],
+  ["start", ["docs", "install", "first-model", "quickstart", "concepts"]],
   ["guides", ["sources", "datasources", "model", "query", "query-recipes", "algorithms", "local-tables", "use-cases"]],
   ["integration", ["clients", "access", "mcp"]],
   ["operations", ["deploy", "cluster", "upgrade", "monitoring", "recovery", "troubleshoot"]],
 ];
-const pages = groups.flatMap(([, slugs]) => slugs);
+const pages = ["", ...groups.flatMap(([, slugs]) => slugs)];
 const screenshotHeights = {
   workbench: 720,
   "local-tables": 720,
@@ -42,14 +51,13 @@ const screenshotHeights = {
   "trouble-worker": 805,
   "trouble-recovery": 805,
 };
-const connectorAssets = [
-  ["postgres", "PostgreSQL"],
-  ["parquet", "Parquet"],
-  ["iceberg", "Iceberg"],
-  ["snowflake", "Snowflake"],
-  ["duckdb", "DuckDB"],
-];
 const icons = {
+  download: '<path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/>',
+  github: '<path stroke="none" fill="currentColor" d="M12 1.3a10.92 10.92 0 0 0-3.45 21.28c.55.1.75-.24.75-.53v-2.04c-3.04.66-3.68-1.29-3.68-1.29-.5-1.26-1.21-1.6-1.21-1.6-.99-.68.08-.66.08-.66 1.1.08 1.67 1.13 1.67 1.13.98 1.67 2.56 1.19 3.18.91.1-.71.38-1.19.7-1.46-2.43-.28-4.98-1.22-4.98-5.4 0-1.2.43-2.18 1.13-2.95-.11-.27-.49-1.39.11-2.89 0 0 .92-.3 3 1.12a10.42 10.42 0 0 1 5.47 0c2.08-1.42 3-1.12 3-1.12.6 1.5.22 2.62.11 2.89.7.77 1.13 1.75 1.13 2.95 0 4.2-2.56 5.12-4.99 5.39.39.34.74 1 .74 2.03v3c0 .29.2.64.76.53A10.92 10.92 0 0 0 12 1.3Z"/>',
+  terminal: '<rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="m6 9 3 3-3 3m6 0h5"/>',
+  layers: '<path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>',
+  copy: '<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/>',
+  servers: '<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h1M7 17.5h1"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
   globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
   menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
@@ -74,47 +82,81 @@ const pageURL = (from, locale, page) => {
   return relative ? `${relative}/` : "./";
 };
 
+function formatCode(language, value) {
+  const text = escape(value);
+  if (!["Cypher", "SQL", "Gremlin"].includes(language)) return text;
+  return text.replace(/\b(MATCH|RETURN|OPTIONAL|AS|WHERE|AND|OR|WITH|ORDER BY|LIMIT|CALL|YIELD|SELECT|FROM|GROUP BY|DESC|ASC)\b|\b\w+(?=\()/g,
+    (word, keyword) => `<span class="${keyword ? "keyword" : "function"}">${word}</span>`);
+}
+
 function renderPage(locale, slug) {
   const { ui, home, articles } = locales[locale];
   const article = articles[slug];
+  const isIndex = slug === "docs";
   const current = dir(locale, slug);
   const other = locale === "en" ? "zh-CN" : "en";
   const assets = `${pageURL(current, "en", "")}assets/`;
   const href = (page) => pageURL(current, locale, page);
   const link = (page, label = articles[page]?.title ?? ui.overview) => `<a href="${href(page)}">${label}</a>`;
   const ref = (path, label) => `<a href="${reference}/${path}">${label}</a>`;
-  const code = (language, value) => `<div class="code-block"><div class="code-head"><span>${language}</span><button type="button" class="copy" data-copied="${ui.copied}" data-error="${ui.copyError}" hidden>${ui.copy}</button><span class="sr-only" role="status"></span></div><pre tabindex="0"><code>${escape(value)}</code></pre></div>`;
+  const code = (language, value) => `<div class="code-block">
+    <div class="code-head">
+      <span>${language}</span>
+      <button type="button" class="copy" data-copied="${ui.copied}" data-error="${ui.copyError}" hidden>${svg("copy")}<span>${ui.copy}</span></button>
+      <span class="sr-only" role="status"></span>
+    </div>
+    <pre tabindex="0"><code>${formatCode(language, value)}</code></pre>
+  </div>`;
   const image = (name, alt, eager = false) => `<a class="screenshot" href="${assets}${name}.jpg"><img src="${assets}${name}.jpg" width="${name === "workbench" || name === "local-tables" ? 1280 : 1512}" height="${screenshotHeights[name]}" alt="${escape(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}></a>`;
   const asset = (path, label) => `<a href="${assets}${path}" download>${label}</a>`;
-  const context = { link, ref, code, image, asset, assets, releasePage };
+  const guideLinks = (items) => `<ul class="guide-links">${items.map(([page, label, body]) => {
+    const icon = { install: "download", "first-model": "model", quickstart: "terminal" }[page];
+    return `<li><a href="${href(page)}">${icon ? svg(icon) : ""}<strong>${label}${svg("arrow")}</strong><span>${body}</span></a></li>`;
+  }).join("")}</ul>`;
+  const transferPath = `<div class="transfer-path" role="img" aria-label="${ui.transferPath}">
+    <strong>Alice</strong><span>$12.25${svg("arrow")}</span>
+    <strong>Bob</strong><span>$25.50${svg("arrow")}</span><strong>Carol</strong>
+  </div>`;
+  const context = { link, ref, code, image, asset, assets, releasePage, guideLinks, transferPath };
 
   function navGroups() {
-    return groups.map(([group, entries]) => `<div class="nav-group"><p>${ui[group]}</p><ul>${entries.map((page) => `<li><a href="${href(page)}"${page === slug ? ' aria-current="page"' : ""}>${articles[page]?.title ?? ui.overview}</a></li>`).join("")}</ul></div>`).join("");
+    const groupIcons = { start: "book", guides: "layers", integration: "query", operations: "servers" };
+    return groups.map(([group, entries]) => `<div class="nav-group">
+      <p>${svg(groupIcons[group])}${ui[group]}</p>
+      <ul>${entries.map(page => `<li><a href="${href(page)}"${page === slug ? ' aria-current="page"' : ""}>${page === "docs" ? ui.index : articles[page].title}</a></li>`).join("")}</ul>
+    </div>`).join("");
   }
 
   function searchGuide() {
-    const index = Object.entries(articles)
-      .filter(([page]) => page !== "docs")
-      .flatMap(([page, guide]) => guide.sections.map(([id, section, body]) => ({
-        page,
-        url: `${href(page)}#${id}`,
-        title: guide.title,
-        section,
-        text: `${guide.description} ${body(context).replace(/<[^>]+>/g, " ")}`.replace(/\s+/g, " ").trim(),
-      })));
-
     return `<search class="doc-search" hidden>
-    <form action="./" method="get" data-empty="${ui.searchEmpty}" data-matches="${ui.searchMatches}">
-      <label for="guide-query">${ui.search}</label>
-      <div class="search-field">
-        <input id="guide-query" name="q" type="search" placeholder="${ui.searchHint}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
-        <button type="submit">${ui.searchAction}</button>
-      </div>
-    </form>
-    <p class="search-status" role="status"></p>
-    <ul class="search-results" hidden></ul>
-    </search>
-    <script type="application/json" id="guide-index">${JSON.stringify(index).replaceAll("<", "\\u003c")}</script>`;
+      <form action="${href("docs")}" data-index="${href("docs")}index.json" data-empty="${ui.searchEmpty}" data-error="${ui.searchFailed}" data-matches="${ui.searchMatches}">
+        <label class="sr-only" for="guide-query">${ui.search}</label>
+        <div class="search-field">
+          ${svg("search")}
+          <input id="guide-query" name="q" type="search" placeholder="${ui.searchHint}" autocomplete="off" spellcheck="false" enterkeyhint="search">
+          ${isIndex ? `<button type="submit">${ui.searchAction}</button>` : `<button type="button" data-close>${ui.close}</button>`}
+        </div>
+      </form>
+      ${isIndex ? "" : `<nav class="search-suggestions" aria-label="${ui.guides}">
+        ${["first-model", "datasources", "query-recipes", "troubleshoot"].map(page => link(page, articles[page].title + svg("arrow"))).join("")}
+      </nav>`}
+      <p class="search-status" role="status"></p>
+      <ul class="search-results" hidden></ul>
+    </search>`;
+  }
+
+  function searchIndex() {
+    return Object.entries(articles)
+      .filter(([page]) => page !== "docs")
+      .flatMap(([page, guide]) => {
+        const sections = guide.sections.map(([id, section, body]) => ({
+          id, section,
+          text: `${guide.description} ${body(context).replace(/<[^>]+>/g, " ")}`.replace(/\s+/g, " ").trim(),
+        }));
+        return [...(guide.entries ?? []), ...sections].map(({ id, section, text }) => ({
+          url: `${href(page)}#${id}`, title: guide.title, section, text,
+        }));
+      });
   }
 
   function articlePage() {
@@ -124,78 +166,41 @@ function renderPage(locale, slug) {
     const index = articleNav.indexOf(slug);
     const previous = articleNav[index - 1];
     const next = articleNav[index + 1];
-    return `<div class="doc-layout">
+    return `<div class="doc-layout${isIndex ? " doc-index" : ""}">
       <div class="doc-rail">
         <button class="guide-toggle" type="button" popovertarget="guide-menu" aria-controls="guide-menu" hidden>${svg("book")}${ui.contents}</button>
         <nav class="guide-menu" id="guide-menu" aria-label="${ui.contents}">${navGroups()}</nav>
       </div>
       <main class="doc" id="main" tabindex="-1">
         <header class="doc-heading">
-          ${slug === "docs" ? "" : `<nav class="breadcrumb" aria-label="${ui.breadcrumb}">
+          ${isIndex ? network(true) : ""}
+          ${isIndex ? "" : `<nav class="breadcrumb" aria-label="${ui.breadcrumb}">
             <ol><li>${link("docs", ui.docs)}</li><li aria-current="page">${article.title}</li></ol>
           </nav>`}
           <h1>${article.title}</h1>
           <p class="lead">${article.description}</p>
         </header>
-        ${slug === "docs" ? searchGuide() : ""}
-        <details class="inline-outline"><summary>${ui.onPage}</summary>${sectionLinks}</details>
+        ${isIndex ? searchGuide() : ""}
+        ${isIndex ? "" : `<details class="inline-outline"><summary>${ui.onPage}</summary>${sectionLinks}</details>`}
         ${sections.map(([id, heading, body]) => `<section class="doc-section" aria-labelledby="${id}"><h2 id="${id}">${heading}</h2>${body(context)}</section>`).join("")}
         <nav class="pagination" aria-label="${ui.contents}">
           ${previous ? `<a class="previous" href="${href(previous)}"><small>${ui.previous}</small><span>${svg("arrow")}${articles[previous].title}</span></a>` : ""}
           ${next ? `<a class="next" href="${href(next)}"><small>${ui.next}</small><span>${articles[next].title}${svg("arrow")}</span></a>` : ""}
         </nav>
       </main>
-      <aside class="outline"><nav aria-label="${ui.onPage}"><strong>${ui.onPage}</strong>${sectionLinks}</nav></aside>
+      ${isIndex ? "" : `<aside class="outline"><nav aria-label="${ui.onPage}"><strong>${ui.onPage}</strong>${sectionLinks}</nav></aside>`}
     </div>`;
   }
 
-  function landingPage() {
-    return `<main class="landing" id="main" tabindex="-1">
-      <section class="hero-band" aria-labelledby="overview">
-        <div class="shell hero">
-          <div class="hero-copy">
-            <h1 id="overview">${home.title}</h1>
-            <p>${home.description}</p>
-            <div class="hero-actions">
-              <a class="button primary" href="${href("first-model")}">${home.cta}${svg("arrow")}</a>
-              <a class="button secondary" href="${href("install")}">${articles.install.title}</a>
-            </div>
-          </div>
-          <figure class="hero-visual">${image("workbench", home.workbenchAlt, true)}</figure>
-        </div>
-      </section>
-      <div class="connector-band">
-        <div class="shell connector-row">
-          <a class="connector-index" href="${href("datasources")}">${home.connectors}${svg("arrow")}</a>
-          <ul class="connectors" aria-label="${articles.datasources.title}">
-            ${connectorAssets.map(([asset, name]) => `<li><a href="${href("datasources")}#source-${asset}"><img src="${assets}${asset}.svg" alt="" width="34" height="34">${name}</a></li>`).join("")}
-          </ul>
-        </div>
-      </div>
-      <div class="shell">
-        <section class="landing-section" aria-labelledby="workflow">
-          <h2 id="workflow">${home.workflow}</h2>
-          <div class="step-grid">${home.steps.map(([page, title, body]) => `<a class="step" href="${href(page)}">
-            ${svg(page)}<div><h3>${title}</h3><p>${body}</p><span class="step-link">${articles[page].title}${svg("arrow")}</span></div></a>`).join("")}</div>
-        </section>
-        <section class="landing-section use-cases" aria-labelledby="cases">
-          <h2 id="cases">${articles["use-cases"].title}</h2>
-          <ul class="case-list">${articles["use-cases"].sections.map(([id, title]) => `<li><a class="case" href="${href("use-cases")}#${id}"><div><h3>${title}</h3><p>${home.cases[id]}</p></div>${svg("arrow")}</a></li>`).join("")}</ul>
-        </section>
-      </div>
-      <section class="pathways" aria-labelledby="guides">
-        <div class="shell landing-section">
-          <h2 id="guides">${home.more}</h2>
-          <ul>${["local-tables", "mcp", "cluster"].map((page) => `<li>${link(page, articles[page].title + svg("arrow"))}</li>`).join("")}</ul>
-        </div>
-      </section>
-    </main>`;
-  }
-
-  const title = article ? `${article.title} · GraphLake` : `GraphLake · ${ui.product}`;
+  const primary = [
+    ["", ui.overview], ["docs", ui.docsNav], ["datasources", ui.catalog], ["use-cases", articles["use-cases"].title],
+  ];
+  const selectedPage = primary.some(([page]) => page === slug) ? slug : "docs";
+  const brand = `<a class="brand" href="${href("")}"><img src="${assets}graphlake-logo.png" width="44" height="44" alt="">GraphLake</a>`;
+  const title = isIndex ? article.title : article ? `${article.title} · GraphLake` : `GraphLake · ${ui.product}`;
   const description = article?.description ?? home.description;
   const otherPage = pageURL(current, other, slug);
-  return `<!doctype html>
+  const html = `<!doctype html>
 <html lang="${locale}">
 <head>
 <meta charset="utf-8">
@@ -214,37 +219,38 @@ try {
 <link rel="alternate" hreflang="en" href="${pageURL(current, "en", slug)}">
 <link rel="alternate" hreflang="zh-CN" href="${pageURL(current, "zh-CN", slug)}">
 <link rel="icon" href="${assets}graphlake-logo.png" type="image/png" sizes="512x512">
-<link rel="stylesheet" href="${assets}theme-tokens.css">
-<link rel="stylesheet" href="${assets}site.css">
-${article ? "" : `<link rel="stylesheet" href="${assets}home.css">`}
-<script src="${assets}site.js" defer></script>
+<link rel="preload" href="${assets}geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${assets}${versioned["theme-tokens.css"]}">
+<link rel="stylesheet" href="${assets}${versioned["site.css"]}">
+${article ? "" : `<link rel="stylesheet" href="${assets}${versioned["home.css"]}">`}
+<script src="${assets}${versioned["site.js"]}" defer></script>
 </head>
 <body>
 <a href="#main" class="skip">${ui.skip}</a>
 <header class="site-header">
   <div class="shell topbar">
-    <div class="brand-group"><a class="brand" href="${href("")}"><img src="${assets}graphlake-logo.png" width="36" height="36" alt=""><span>GraphLake</span></a>
-      <a class="brand-docs" href="${href("docs")}">${ui.docs}</a></div>
+    ${brand}
     <nav class="primary-nav" aria-label="${ui.primary}">
-      <button class="primary-toggle nav-icon" type="button" popovertarget="primary-links" aria-controls="primary-links" aria-label="${ui.primary}" hidden>${svg("menu")}</button>
       <div class="primary-links" id="primary-links">
-        <a href="${href("docs")}"${slug === "docs" ? ' aria-current="page"' : article && slug !== "use-cases" ? ' class="selected"' : ""}>${ui.guides}</a>
-        <a href="${href("use-cases")}"${slug === "use-cases" ? ' aria-current="page"' : ""}>${articles["use-cases"].title}</a>
+        ${primary.map(([page, label]) => `<a href="${href(page)}"${slug === page ? ' aria-current="page"' : page === selectedPage ? ' class="selected"' : ""}>${label}</a>`).join("")}
       </div>
-      <a class="nav-search nav-icon" data-search-link href="${href("docs")}" aria-label="${ui.search}" title="${ui.search}">${svg("search")}</a>
-      <a class="language-link" data-language href="${otherPage}" lang="${other}" hreflang="${other}" aria-label="${ui.language}">${svg("globe")}<span class="language-full">${ui.language}</span><span class="language-short" aria-hidden="true">${other === "en" ? "EN" : "中文"}</span></a>
-      <a class="github" href="${repository}">GitHub${svg("external")}</a>
+      <a class="nav-search" data-search-link href="${href("docs")}#guide-query" aria-label="${ui.search}" title="${ui.search}">${svg("search")}${article ? `<span>${ui.search}</span><kbd>/</kbd>` : ""}</a>
+      <a class="github" href="${repository}" aria-label="GitHub">${svg("github")}<span>GitHub</span></a>
+      <a class="language-link" data-language href="${otherPage}" lang="${other}" hreflang="${other}" aria-label="${ui.language}">${svg("globe")}<span>${ui.language}</span><b aria-hidden="true">${other === "en" ? "EN" : "中文"}</b></a>
       <button class="nav-icon theme-toggle" type="button" aria-label="${ui.darkMode}" title="${ui.darkMode}" aria-pressed="false" hidden>
         ${svg("moon")}${svg("sun")}
       </button>
+      <button class="primary-toggle nav-icon" type="button" popovertarget="primary-links" aria-controls="primary-links" aria-label="${ui.primary}" hidden>${svg("menu")}</button>
     </nav>
   </div>
 </header>
-${article ? articlePage() : landingPage()}
-<footer class="site-footer"><div class="shell footer-row"><span>GraphLake</span><nav aria-label="${ui.footer}">${link("docs", ui.docs)} <a href="${releasePage}">${ui.release} · ${release}</a> <a href="${repository}">GitHub</a></nav></div></footer>
+${isIndex ? "" : `<dialog aria-label="${ui.search}" class="search-dialog">${searchGuide()}</dialog>`}
+${article ? articlePage() : landingPage({ home, articles, assets, href, svg, image, code, transferPath })}
+<footer class="site-footer"><div class="shell footer-row">${brand}<nav aria-label="${ui.footer}">${link("docs", ui.docs)} <a href="${releasePage}">${ui.release} · ${release}</a> <a href="${repository}">GitHub${svg("external")}</a></nav></div></footer>
 </body>
 </html>
 `;
+  return { html, index: isIndex ? searchIndex() : null };
 }
 
 for (const [locale, content] of Object.entries(locales)) {
@@ -263,6 +269,8 @@ await cp(new URL("./assets/", import.meta.url), new URL("assets/", output), { re
 await Promise.all(Object.keys(locales).flatMap((locale) => pages.map(async (slug) => {
   const target = new URL(dir(locale, slug), output);
   await mkdir(target, { recursive: true });
-  await writeFile(new URL("index.html", target), renderPage(locale, slug));
+  const { html, index } = renderPage(locale, slug);
+  await writeFile(new URL("index.html", target), html);
+  if (index) await writeFile(new URL("index.json", target), JSON.stringify(index));
 })));
 console.log(`Built ${pages.length * Object.keys(locales).length} pages in dist/`);

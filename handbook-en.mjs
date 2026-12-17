@@ -9,37 +9,36 @@ import {
 
 export default {
   docs: {
-    title: "Documentation",
-    description: "Start with a sample graph, then connect your data, publish a model, and run queries from the console or an application.",
+    title: "GraphLake documentation",
+    description: "Start with three accounts and two transfers. Learn to model and query a graph, then connect your own tables.",
     sections: [
-      ["start-here", "Try GraphLake", ({ link }) => `
-<ul class="task-list">
-  <li><strong>${link("first-model", "Build your first graph")}</strong> Run a known-result query on small CSV and JSON Lines files with the Linux CLI.</li>
-  <li><strong>${link("quickstart", "Try the Parquet workbench demo")}</strong> Build from source and inspect the transfer graph in the browser.</li>
-  <li><strong>${link("install", "Install the Linux service")}</strong> Verify the package, start the service, and sign in.</li>
-</ul>`],
-      ["model-and-query", "Build and query your own graph", ({ link }) => `
-<ul class="task-list">
-  <li><strong>${link("concepts", "Understand the graph model")}</strong> Learn how sources, keys, edges, and published revisions fit together.</li>
-  <li><strong>${link("sources", "Connect your data")}</strong> Choose a connector, check fields, and decide whether to query directly or load a local copy.</li>
-  <li><strong>${link("datasources", "Browse supported data sources")}</strong> Compare direct connectors, Trino routes, and object storage providers.</li>
-  <li><strong>${link("local-tables", "Sync a local copy")}</strong> Configure full or incremental refresh and check the load history.</li>
-  <li><strong>${link("model", "Model a graph in the console")}</strong> Follow the canvas walkthrough to map business keys and endpoints, then publish.</li>
-  <li><strong>${link("query", "Use the query and graph workspace")}</strong> Set Cypher parameters, switch result views, and expand a node’s neighbors.</li>
-  <li><strong>${link("query-recipes", "Run query recipes")}</strong> Follow paths in Cypher, summarize rows in SQL, and traverse in Gremlin.</li>
-  <li><strong>${link("algorithms", "Run graph algorithms")}</strong> Build and refresh CSR, then verify shortest paths, PageRank, and weak components.</li>
-</ul>`],
-      ["integrate-and-operate", "Connect applications and operate", ({ link }) => `
-<ul class="task-list">
-  <li><strong>${link("clients", "Connect an application")}</strong> Authenticate and run a downloadable HTTP, Bolt, or Gremlin example.</li>
-  <li><strong>${link("access", "Configure access")}</strong> Grant the permissions an analyst, application, or AI client needs.</li>
-  <li><strong>${link("mcp", "Connect an AI client")}</strong> Enable MCP services, issue a personal token, and verify the tools it can use.</li>
-  <li><strong>${link("cluster", "Install a cluster")}</strong> Start Workers, then configure Coordinator failover and verify ingress.</li>
-  <li><strong>${link("upgrade", "Upgrade and roll back")}</strong> Back up matching state and verify a standalone or cluster rollout.</li>
-  <li><strong>${link("monitoring", "Monitor a deployment")}</strong> Check model, source, and Worker health and configure logs and telemetry.</li>
-  <li><strong>${link("recovery", "Back up and recover")}</strong> Create a checkpoint, restore it at a target site, and verify the result before cutover.</li>
-  <li><strong>${link("troubleshoot", "Troubleshoot an issue")}</strong> Diagnose connection, sync, query, Worker, and recovery failures.</li>
-</ul>`],
+      ["start-here", "Get started", ({ guideLinks }) => guideLinks([
+        ["install", "Install on Linux", "Verify the package, start the service, and sign in."],
+        ["first-model", "Build your first graph", "Have the CLI? Trace transfers using two small files."],
+        ["quickstart", "Run from source", "Build the Parquet demo and explore it in your browser."],
+      ])],
+      ["model-and-query", "Model and query", ({ guideLinks }) => guideLinks([
+        ["concepts", "Core concepts", "Learn how keys, edges, and revisions fit together."],
+        ["datasources", "Data source catalog", "Find connector settings and prerequisites."],
+        ["sources", "Connect your data", "Configure read-only access and inspect columns."],
+        ["local-tables", "Local tables and sync", "Load a copy and schedule refreshes."],
+        ["model", "Model a graph", "Map rows on the canvas, validate, and publish."],
+        ["query", "Query and explore", "Set parameters, expand neighbors, and export."],
+        ["query-recipes", "Query recipes", "Compare query languages and expected results."],
+        ["algorithms", "Algorithms and CSR", "Run shortest paths, PageRank, and weak components."],
+        ["use-cases", "Use cases", "Trace transfers, sessions, dependencies, and lineage."],
+      ])],
+      ["integrate-and-operate", "Integrations and operations", ({ guideLinks }) => guideLinks([
+        ["clients", "Client applications", "Send queries over HTTP, Bolt, or Gremlin."],
+        ["mcp", "Connect an AI client", "Enable MCP, issue a token, and verify tools."],
+        ["access", "Users and permissions", "Assign model roles and tenant scope."],
+        ["deploy", "Deployment", "Choose a topology and verify readiness."],
+        ["cluster", "Cluster setup", "Start Workers and configure failover."],
+        ["upgrade", "Upgrade and roll back", "Back up state and verify a staged rollout."],
+        ["monitoring", "Monitoring", "Check sources, models, and Workers."],
+        ["recovery", "Backup and recovery", "Restore a checkpoint and validate results."],
+        ["troubleshoot", "Troubleshooting", "Find a fix by symptom or error code."],
+      ])],
     ],
   },
   concepts: {
@@ -65,10 +64,11 @@ export default {
   },
   "first-model": {
     title: "Build your first graph",
-    description: "Use the installed Linux CLI and two tiny files to map accounts and transfers, then check the result.",
+    description: "Map three accounts to nodes and two transfers to edges. Use the Linux CLI to find the payment Alice made to Bob.",
     sections: [
-      ["files", "1. Download the sample", ({ code, link, asset }) => `
-<p>Finish ${link("install", "Linux installation")} first. The example uses three files in one directory. It does not need a database connection.</p>
+      ["files", "1. Download the sample", ({ code, link, asset, transferPath }) => `
+<p>Finish ${link("install", "Linux installation")} first. Keep the two data files and the mapping in one directory. The CLI reads them directly.</p>
+${transferPath}
 <ul class="task-list">
   <li>${asset("examples/transfer/accounts.csv", "accounts.csv")} contains Alice, Bob, and Carol.</li>
   <li>${asset("examples/transfer/transfers.jsonl", "transfers.jsonl")} contains two directed transfers.</li>
@@ -100,7 +100,8 @@ ${code("Shell", sampleWorkbench)}
     title: "Query recipes",
     description: "Run small examples with known results in Cypher, SQL, and Gremlin. All examples use the same transfer model.",
     sections: [
-      ["setup", "Prepare the example", ({ link }) => `
+      ["setup", "Prepare the example", ({ link, transferPath }) => `
+${transferPath}
 <p>Use the CSV and JSON Lines sample from ${link("first-model", "Build your first graph")}. Run these snippets in the published model’s <strong>Query</strong> workspace. For CLI runs, choose the dialect with <code>--language</code> and set Cypher values with <code>--parameters</code>.</p>
 <p>For Cypher snippets that use <code>$account_id</code>, enter <code>{"account_id":1}</code> in <strong>Parameters</strong>.</p>`],
       ["paths", "Follow two transfers in Cypher", ({ code }) => `

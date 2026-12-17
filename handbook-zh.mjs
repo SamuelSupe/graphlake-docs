@@ -9,37 +9,36 @@ import {
 
 export default {
   docs: {
-    title: "文档指南",
-    description: "从样例图开始，再接入数据、发布模型，在控制台或应用中运行查询。",
+    title: "GraphLake 文档",
+    description: "从三条账户记录和两笔转账开始，学会建模、查询，再接入自己的数据。",
     sections: [
-      ["start-here", "先试用 GraphLake", ({ link }) => `
-<ul class="task-list">
-  <li><strong>${link("first-model", "构建第一个图")}</strong> 用 Linux 命令行读取小型 CSV 和 JSON Lines 文件，并核对查询结果。</li>
-  <li><strong>${link("quickstart", "体验 Parquet 工作台")}</strong> 从源码构建，在浏览器里查看转账图。</li>
-  <li><strong>${link("install", "安装 Linux 服务")}</strong> 校验安装包、启动服务并登录。</li>
-</ul>`],
-      ["model-and-query", "建模与查询", ({ link }) => `
-<ul class="task-list">
-  <li><strong>${link("concepts", "理解图模型")}</strong> 了解数据源、业务键、关系与发布版本之间的联系。</li>
-  <li><strong>${link("sources", "接入自己的数据")}</strong> 选择连接器、查看字段，决定直接查询或加载本地副本。</li>
-  <li><strong>${link("datasources", "浏览数据源目录")}</strong> 查找直连、经 Trino 接入和对象存储的配置方式。</li>
-  <li><strong>${link("local-tables", "同步本地副本")}</strong> 配置全量或增量刷新，并查看加载历史。</li>
-  <li><strong>${link("model", "在控制台建立图模型")}</strong> 跟着画布教程配置业务键和端点，再发布模型。</li>
-  <li><strong>${link("query", "使用查询与图探索工作台")}</strong> 设置 Cypher 参数、切换结果视图，并展开节点的邻居。</li>
-  <li><strong>${link("query-recipes", "运行查询示例")}</strong> 用 Cypher 查路径、用 SQL 汇总、用 Gremlin 遍历。</li>
-  <li><strong>${link("algorithms", "运行图算法")}</strong> 创建和刷新 CSR，运行并验证最短路径、PageRank 和弱连通分量。</li>
-</ul>`],
-      ["integrate-and-operate", "应用接入与运维", ({ link }) => `
-<ul class="task-list">
-  <li><strong>${link("clients", "接入应用")}</strong> 配置服务账号，运行可下载的 HTTP、Bolt 或 Gremlin 查询示例。</li>
-  <li><strong>${link("access", "配置权限")}</strong> 为分析人员、服务账号或 AI 客户端授予所需权限。</li>
-  <li><strong>${link("mcp", "连接 AI 客户端")}</strong> 开启 MCP 服务、签发个人令牌，并验证客户端可用的工具。</li>
-  <li><strong>${link("cluster", "安装集群")}</strong> 启动 Worker，配置 Coordinator 故障接管并验证业务入口。</li>
-  <li><strong>${link("upgrade", "版本升级与回滚")}</strong> 备份同一检查点，逐步升级并验收单机或集群。</li>
-  <li><strong>${link("monitoring", "监控运行状态")}</strong> 检查模型、数据源和 Worker，配置日志与遥测。</li>
-  <li><strong>${link("recovery", "备份和恢复")}</strong> 创建恢复点，在目标站恢复并核对业务结果后切流。</li>
-  <li><strong>${link("troubleshoot", "定位故障")}</strong> 排查数据源连接、同步、查询、Worker 和备份恢复故障。</li>
-</ul>`],
+      ["start-here", "从这里开始", ({ guideLinks }) => guideLinks([
+        ["install", "安装 Linux 服务", "下载并校验发行包，启动服务，登录工作台。"],
+        ["first-model", "构建第一个图", "已有命令行工具？用两个小文件查询账户间的转账。"],
+        ["quickstart", "从源码运行示例", "生成 Parquet 数据，在浏览器里展开转账路径。"],
+      ])],
+      ["model-and-query", "建模与查询", ({ guideLinks }) => guideLinks([
+        ["concepts", "核心概念", "了解业务键、关系和模型版本。"],
+        ["datasources", "数据源目录", "查找连接类型、配置项和依赖。"],
+        ["sources", "连接数据", "配置只读连接并检查表结构。"],
+        ["local-tables", "本地表与同步", "加载副本，定时刷新指定字段。"],
+        ["model", "建立图模型", "在画布上配置映射，校验并发布。"],
+        ["query", "查询与探索", "绑定参数，展开邻居，导出结果。"],
+        ["query-recipes", "查询示例", "对照三种语言的查询和预期结果。"],
+        ["algorithms", "图算法与 CSR", "计算最短路径、PageRank 和弱连通分量。"],
+        ["use-cases", "使用场景", "追踪转账、会话、服务依赖和数据血缘。"],
+      ])],
+      ["integrate-and-operate", "应用接入与运维", ({ guideLinks }) => guideLinks([
+        ["clients", "开发者接入", "调用 HTTP、Bolt 或 Gremlin 接口。"],
+        ["mcp", "连接 AI 客户端", "启用 MCP，配置令牌并验证工具。"],
+        ["access", "用户与权限", "分配模型角色，限定租户范围。"],
+        ["deploy", "部署与运维", "选择部署方式，检查服务是否就绪。"],
+        ["cluster", "集群安装", "启动 Worker 并配置故障接管。"],
+        ["upgrade", "版本升级与回滚", "备份状态，分步升级并验证结果。"],
+        ["monitoring", "监控与排障", "检查数据源、模型和 Worker 的健康状态。"],
+        ["recovery", "备份与恢复", "创建恢复点，恢复后核对业务结果。"],
+        ["troubleshoot", "故障排查", "按错误和现象查找修复步骤。"],
+      ])],
     ],
   },
   concepts: {
@@ -65,10 +64,11 @@ export default {
   },
   "first-model": {
     title: "构建第一个图",
-    description: "用已安装的 Linux 命令行和两个小文件，把账户和转账映射成图，并核对查询结果。",
+    description: "把三个账户映射成节点、两笔转账映射成边，再用命令行查出 Alice 的第一笔转账。",
     sections: [
-      ["files", "1. 获取样例文件", ({ code, link, asset }) => `
-<p>先完成${link("install", "Linux 安装")}。本例将三个文件放在同一个目录，无需准备数据库。</p>
+      ["files", "1. 获取样例文件", ({ code, link, asset, transferPath }) => `
+<p>先完成${link("install", "Linux 安装")}。下载两个数据文件和一份映射配置，放在同一个目录下。无需另外准备数据库。</p>
+${transferPath}
 <ul class="task-list">
   <li>${asset("examples/transfer/accounts.csv", "accounts.csv")} 包含 Alice、Bob、Carol 三个账户。</li>
   <li>${asset("examples/transfer/transfers.jsonl", "transfers.jsonl")} 包含两笔有方向的转账。</li>
@@ -100,7 +100,8 @@ ${code("Shell", sampleWorkbench)}
     title: "查询示例",
     description: "在同一个转账图上运行 Cypher、SQL 和 Gremlin，并用已知结果确认每种查询的行为。",
     sections: [
-      ["setup", "准备样例模型", ({ link }) => `
+      ["setup", "准备样例模型", ({ link, transferPath }) => `
+${transferPath}
 <p>使用${link("first-model", "第一个图模型")}的 CSV 和 JSON Lines 文件，在发布模型的<strong>查询</strong>工作区运行示例。使用命令行时，通过 <code>--language</code> 选择语言，通过 <code>--parameters</code> 提供 Cypher 参数。</p>
 <p>遇到 <code>$account_id</code> 时，在<strong>Cypher 参数</strong>填入 <code>{"account_id":1}</code>。</p>`],
       ["paths", "用 Cypher 查两跳路径", ({ code }) => `

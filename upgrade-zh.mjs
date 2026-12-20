@@ -1,3 +1,4 @@
+import { release, releasePage } from "./examples.mjs";
 import {
   clusterCheckpoint, colocatedUpgrade, handoffCoordinator, restoreClusterCheckpoint, rollbackCoordinator, rollbackWorker,
   standaloneBackup, standaloneRollback, standaloneUpgrade, upgradeCanary, upgradeCoordinator, upgradeInit, upgradeNodeBackup,
@@ -9,7 +10,7 @@ export default {
   description: "保留可恢复的检查点，升级 GraphLake 单机或集群，然后用同一模型版本和已知查询验收。",
   sections: [
     ["plan", "规划维护窗口并准备安装包", ({ asset, code, link }) => `
-<p>命令以 Debian 12、systemd 和 <code>/opt/graphlake/releases/</code> 布局为例，演示从 <code>v1.1.8</code> 升至 <code>v1.1.9</code>。先核对<a href="https://github.com/SamuelSupe/graphlake/releases/tag/v1.1.9">目标版本发行说明</a>，确认旧版能否读取维护窗口中可能写入的状态。若使用其他目标版本，同时替换安装包名、下载地址和验收的构建字符串。</p>
+<p>命令以 Debian 12、systemd 和 <code>/opt/graphlake/releases/</code> 布局为例，演示从 <code>v1.1.10</code> 升至 <code>${release}</code>。先核对<a href="${releasePage}">目标版本发行说明</a>，确认旧版能否读取维护窗口中可能写入的状态。若使用其他目标版本，同时替换安装包名、下载地址和验收的构建字符串。</p>
 <p>先在隔离环境用已知数据演练升级和恢复。列出各主机的 Coordinator 和 Worker 单元、共用 <code>/opt/graphlake/current</code> 的服务、实际业务入口，以及需要验收的协议。在各主机用 Bash 执行，保留当前终端供后续命令使用 <code>target</code> 和 <code>checkpoint</code>。</p>
 <p>${asset("examples/upgrade/graphlake-release.sh", "下载 graphlake-release.sh")}。下面的命令也可下载它。脚本校验归档、解压到独立目录，在指定服务停止期间原子切换链接。此示例沿用现有 systemd 单元、启动参数和覆盖配置。其他版本若要求修改单元，请先确认差异再重启。</p>
 ${code("Shell", upgradeInit)}
@@ -58,7 +59,7 @@ ${code("Shell", upgradeVerify)}
   <li>在<strong>查询（Query）</strong>的 <strong>Table</strong> 核对已知结果，展开 <strong>Execution details</strong> 查看模型版本与来源。已为应用开启 Bolt 或 Gremlin 时，重连并运行${link("clients", "对应客户端示例")}。</li>
   <li>检查异常请求、适用的本地表及 CSR 新鲜度和备份任务。全部通过后再恢复业务流量和定时任务。</li>
 </ol>
-<figure>${image("upgrade-model-health", "英文 GraphLake v1.1.2 Health Checks 显示两个来源和两个 Worker 均正常")}<figcaption>升级后重新运行模型健康检查，展开每个来源和 Worker 的结果。</figcaption></figure>
+<figure>${image("upgrade-model-health", "英文 GraphLake v1.1.2 Health Checks 显示两个来源和两个 Worker 均正常")}<figcaption>以下两幅截图来自 v1.1.2 控制台。升级后重新运行模型健康检查，展开每个来源和 Worker 的结果。</figcaption></figure>
 <figure>${image("upgrade-query-result", "英文 GraphLake v1.1.2 Query 工作台显示 Alice 和执行详情中的模型版本")}<figcaption>结合健康接口、已知结果及发布版本验收。</figcaption></figure>`],
     ["rollback", "升级失败时回滚", ({ code, link }) => `
 <p>构建、就绪、来源、权限或已知查询验收失败时，保持业务入口隔离。保留失败节点日志和升级后的状态。恢复检查点前记录此后发生的写入，便于恢复后对账或重放。</p>

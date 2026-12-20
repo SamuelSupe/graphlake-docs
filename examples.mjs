@@ -1,7 +1,7 @@
 export const repository = "https://github.com/SamuelSupe/graphlake";
-export const release = "v1.1.9";
-export const sourceDigestPrefix = "9e0fb77afe9e";
-export const reference = `${repository}/blob/44a01cbf615587fe5d4dea3cd1468c96454d4944`;
+export const release = "v1.1.11";
+export const sourceDigestPrefix = "1ae4b67c7555";
+export const reference = `${repository}/blob/9e6be9a76328d39c8c34b4a7ce8fec6b70870d32`;
 export const releasePage = `${repository}/releases/tag/${release}`;
 const artifact = `graphlake-${release}-${sourceDigestPrefix}-linux`;
 const downloadBase = `${repository}/releases/download/${release}`;

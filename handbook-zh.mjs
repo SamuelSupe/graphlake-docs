@@ -91,8 +91,10 @@ ${code("Shell", runSample)}
 ${code("Shell", sampleWorkbench)}
 <ol>
   <li>打开 <a href="http://127.0.0.1:7347/">http://127.0.0.1:7347</a>，以 <code>admin</code> 登录。服务在远程主机时，通过 SSH 转发 <code>7347</code> 端口。</li>
-  <li>在<strong>图模型</strong>中确认 <code>graph</code> 已发布。打开<strong>查询</strong>，粘贴前面的 Cypher，在<strong>Cypher 参数</strong>中填入 <code>{"account_id":1}</code>。</li>
+  <li>打开<strong>图模型</strong>，按 <code>/</code> 键，输入名称 <code>text-files</code> 或模型标识 <code>graph</code> 搜索。用搜索框旁的按钮切换<strong>列表视图</strong>和<strong>卡片视图</strong>。</li>
+  <li>选择<strong>已发布</strong>，点击 <code>graph</code> 对应的<strong>查询</strong>，粘贴前面的 Cypher，在<strong>Cypher 参数</strong>中填入 <code>{"account_id":1}</code>。</li>
 </ol>
+<p>选择<strong>未发布</strong>可查看还没有生效版本的模型。选择<strong>需处理</strong>可查看校验失败或生效版本无法读取的模型。即使最新草稿校验失败，仍可查询已发布且可读取的版本。</p>
 <p>可以继续阅读${link("model", "画布建模教程")}，手动完成同一套映射，也可以${link("sources", "连接自己的数据")}。发布生产映射前，先核对业务键的类型和样例行。</p>`],
     ],
   },
@@ -130,6 +132,7 @@ ${code("Gremlin", twoHopTraversal)}
     description: "为控制台用户、应用服务账号和 AI 客户端配置它们实际需要的模型权限。",
     sections: [
       ["identities", "按接入方式选择身份", ({ link }) => `
+<p>管理员可从顶部导航进入<strong>平台概览</strong>、<strong>图模型</strong>、<strong>AI</strong>和<strong>运行配置</strong>。启用身份认证后，进入<strong>权限管理</strong>配置成员和角色。在窄屏上，点击 GraphLake 标志旁的菜单切换页面。</p>
 <dl class="plain-list">
   <dt>成员</dt><dd>使用个人账号操作控制台。控制台登录和 MCP 接入可以单独管理。</dd>
   <dt>服务账号</dt><dd>为每个应用分配独立令牌和模型角色。${link("clients", "HTTP、Bolt 和 Gremlin 客户端")}使用 <code>svc/&lt;名称&gt;</code> 作为用户名。</dd>
@@ -142,7 +145,7 @@ ${code("Gremlin", twoHopTraversal)}
   <li>在<strong>按模型授权</strong>区域按模型标识找到目标，勾选所需操作。截图中的 <code>demo-analyst</code> 获得 <code>transfer-demo</code> 的<strong>查询</strong>和<strong>建模</strong>权限。点击<strong>保存角色</strong>。</li>
   <li>在角色列表核对成员、模型和操作，再用该成员登录，在${link("query", "查询工作台")}运行一条小查询。启用 MCP 后，也可在<strong>AI → 我的权限</strong>核对可访问的模型与能力。角色变更后，受影响的控制台成员需要重新登录。</li>
 </ol>
-<figure>${image("access-model-role", "英文角色配置界面为 demo-analyst 勾选 transfer-demo 的 Query 和 Modeling 权限")}<figcaption>在同一角色内勾选成员和该模型允许的操作。</figcaption></figure>`],
+<figure>${image("access-model-role", "英文角色配置界面为 demo-analyst 勾选 transfer-demo 的 Query 和 Modeling 权限")}<figcaption>图为旧版控制台。在同一角色内勾选成员和该模型允许的操作。</figcaption></figure>`],
       ["actions", "选择模型允许的操作", ({ link }) => `
 <dl class="plain-list">
   <dt>查询和导出</dt><dd>查询权限允许查看结构、查询和探索。完整 Arrow 导出要求同一模型同时具备查询和导出权限。</dd>

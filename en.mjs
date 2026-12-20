@@ -11,6 +11,8 @@ const workbenchAlt = "GraphLake workbench showing three accounts linked by trans
 
 export default {
   ui: {
+    filterSources: "Filter by name or connector type", sourceCount: "Sources ({count})", noSources: "No matching sources",
+    clearFilter: "Clear filter", openResult: "Open", navigateResults: "Navigate",
     product: "Read-only graph analytics", overview: "Overview", docs: "Docs", language: "中文",
     primary: "Main navigation", start: "Get started", guides: "Guides", integration: "Applications and access", operations: "Operations",
     breadcrumb: "Breadcrumb", contents: "Docs navigation", onPage: "On this page", previous: "Previous", next: "Next",
@@ -23,10 +25,12 @@ export default {
     footer: "Resources", release: "Release notes",
   },
   home: {
-    title: 'Graph analytics <span>on your tables.</span>',
-    description: "GraphLake maps tables across databases and lakehouses into a read-only graph. Trace connections with Cypher, SQL, or Gremlin, then explore them in your browser.",
-    cta: "Build a graph", install: "Install on Linux",
-    workbenchAlt,
+    title: 'One graph for <span>all your data.</span>',
+    description: "Trace relationships across databases and lakehouses. Query your existing tables with Cypher, SQL, or Gremlin without moving the data.",
+    cta: "Build your first graph", install: "Install on Linux",
+    selectTransfer: "Select a row to trace the transfer",
+    transferSample: "Sample transfers",
+    paid: "pays {to}",
     connectors: "All data sources",
     workflow: "From tables to a graph",
     steps: [
@@ -54,7 +58,7 @@ export default {
       sections: [
         ["download", "1. Download and verify", ({ code, releasePage }) => `
 <p>Use a host with <code>sudo</code> access and glibc 2.36 or newer. The <a href="${releasePage}">${release} release</a> includes the CLI, the admin service, the built workbench, and systemd assets. Download the archive and checksum matching <code>uname -m</code>.</p>
-<p>v1.1.9 applies query deadlines during result streaming, verifies Delta snapshot identity when paging through a graph, and can rebuild managed Parquet copies from a committed schema when an old data file is missing.</p>
+<p>In GraphLake ${release}, switch between list and card views, search the model structure beside the canvas, and run sample queries generated from a published graph. Use the top navigation to switch between models and administration. Some screenshots in these guides show earlier versions of the console.</p>
 ${packagesList("SHA-256 checksum")}
 <p>Or use the following commands in a download directory. Continue after the checksum reports <code>OK</code>. Keep the same shell for the installation steps.</p>
 ${code("Shell", download)}`],
@@ -86,11 +90,11 @@ ${code("Shell", runDemo)}
         ["workbench", "3. Open the workbench", ({ code }) => `
 <p>Build the browser UI, set the local <code>admin</code> password, and start the service. The catalog's valid model is adopted on startup.</p>
 ${code("Shell", workbench)}
-<p>Open <a href="http://127.0.0.1:7337/">http://127.0.0.1:7337</a> and sign in as <code>admin</code>. In <strong>Graph Models</strong> (图模型), open <code>graph</code> and go to <strong>Query</strong> (查询).</p>`],
+<p>Open <a href="http://127.0.0.1:7337/">http://127.0.0.1:7337</a> and sign in as <code>admin</code>. Open <strong>Graph Models</strong> in the top navigation, press <code>/</code> and search for <code>graph</code>. Choose <strong>Query</strong> beside the published model.</p>`],
         ["explore", "4. Explore the transfers", ({ code, image, link }) => `
 <p>Choose Cypher, run the query below, then open the <strong>Graph</strong> (图) result tab. Select a node or relationship to inspect its properties.</p>
 ${code("Cypher", graphQuery)}
-<figure>${image("workbench", workbenchAlt)}<figcaption>The transfer graph in the GraphLake workbench.</figcaption></figure>
+<figure>${image("workbench", workbenchAlt)}<figcaption>The Parquet transfer graph in the v1.1.9 workbench.</figcaption></figure>
 <p>Ready for your own data? ${link("sources", "Connect a source")} and ${link("model", "publish a graph model")}.</p>`],
       ],
     },
@@ -104,20 +108,20 @@ ${code("Cypher", graphQuery)}
         ["configure", "Add a source in the workbench", ({ image }) => `
 <p>Sign in as an administrator. To follow the screenshots, prepare the <a href="#sqlite-demo">SQLite sample</a> before adding the connection.</p>
 <ol>
-  <li>Open the model in <strong>Model library</strong>, then choose <strong>Data Sources</strong> in its workspace. Select <strong>Add data source</strong>, search for the connector, and choose <strong>Configure</strong> on its card. With an empty model library, select <strong>Choose a connector</strong> to start a new model draft from the connection. In an unsaved model, use <strong>Add data source</strong> in the modeling guide.</li>
+  <li>Open a saved model in <strong>Graph Models</strong> and select <strong>Data Sources → Add data source</strong>. Filter by category or search for a database or file format, then select the connector. For your first model, choose <strong>Connect a data source</strong> in the empty directory. In a new blank model, choose <strong>Add data source</strong> in the setup guide.</li>
   <li>Give the source a name unique within the model, without periods. Enter the connection settings or map file paths to table names. For the SQLite sample, use <code>ledger</code> as the name and <code>ledger.db</code> as the <strong>Database file path</strong>.</li>
-  <li>Select <strong>Add to draft</strong>, then <strong>Save draft</strong>. If the configuration panel opens after adding the source, you can save inside that panel. To edit an existing connection, open <strong>Configure</strong> on its source card.</li>
+  <li>Select <strong>Add to draft</strong>. For a new model, map at least one node with its source table and business key before selecting <strong>Save draft</strong>. To edit an existing source, choose <strong>Configure</strong> on its row and save the draft. Publish the model when the changes are ready for queries.</li>
 </ol>
 <p>Use read-only credentials and supply the names of server-side environment variables for credential fields. File paths are resolved on the GraphLake server. CSV and JSON Lines require explicit column types, and Parquet carries its schema.</p>
-<p>Each configured source lists its mapped node and relationship types. Search by type or connector, then select a mapped type to open its mapping on the canvas. Returning to Data Sources keeps the current search.</p>
-<figure>${image("source-add", "English Configure SQLite panel showing the ledger source name, ledger.db path, and Add to draft")}<figcaption>Choose <strong>Add to draft</strong> after filling in the connector settings.</figcaption></figure>`],
+<p>Search configured sources by name, connector, node label, or edge type. A source row shows up to three mapped types. Expand the remaining types or select one to open its mapping on the canvas. Returning to <strong>Data Sources</strong> retains your search.</p>
+<figure>${image("source-add", "English Configure SQLite panel showing the ledger source name, ledger.db path, and Add to draft")}<figcaption>The screenshots on this page show an earlier console. Choose <strong>Add to draft</strong> after filling in the connector settings.</figcaption></figure>`],
         ["sqlite-demo", "Prepare the SQLite sample", ({ code }) => `
 <p>On the GraphLake host, set <code>catalog_dir</code> to the path passed to <code>--catalog-dir</code> for your practice console. Use a directory without an existing <code>ledger.db</code>. Run this command with <code>sqlite3</code> installed, and make the new file readable by the GraphLake service account.</p>
 ${code("Shell", syncDemoSetup)}
 <p>The example uses <code>id</code> to identify a row and <code>updated_seq</code> to track changes. After adding the SQLite source as <code>ledger</code>, select <code>ledger.accounts</code> for the sync walkthrough.</p>`],
         ["browse", "Browse tables and columns", ({ image }) => `
 <ol>
-  <li>On the source card, select <strong>Browse tables and columns</strong>. If the connector shows a schema or namespace selector, choose it first. For PostgreSQL, this could be <code>public</code>.</li>
+  <li>On the source row, select <strong>Browse tables and columns</strong>. If the connector shows a schema or namespace selector, choose it first. For PostgreSQL, this could be <code>public</code>.</li>
   <li>Choose the <strong>Source table</strong>. Read <strong>Column</strong>, <strong>Type</strong>, and <strong>Nullable</strong> in the preview. In the example, <code>id</code> and <code>updated_seq</code> are non-null <code>Int64</code> columns.</li>
   <li>If a known table is missing from the list, open <strong>Find manually</strong>. Fill in <strong>Fully qualified table name</strong> using the connector’s naming format, then select <strong>Load columns</strong>. When opening the browser from a model mapping or the local-table form, select <strong>Use this table</strong> to fill in the selected table.</li>
 </ol>
@@ -130,7 +134,7 @@ ${code("Shell", syncDemoSetup)}
   <li>Add a PostgreSQL source in <strong>Data Sources</strong>. Use the environment variable name for the DSN. The equivalent catalog configuration is below.</li>
 </ol>
 ${code("YAML", postgresSource)}
-<p>Browse a table such as <code>ledger.public.accounts</code> and verify key fields and endpoint types. Save the draft, then ${link("model", "map the tables and validate the model")}.</p>`],
+<p>Browse a table such as <code>ledger.public.accounts</code> and verify key fields and endpoint types. ${link("model", "Map the source tables")}, save the draft, and validate the model.</p>`],
         ["next", "Map the tables", ({ link }) => `
 <p>Identify a stable key for each entity and the columns that connect one entity to another. Continue to ${link("model", "Model a graph")}. If you want queries to use a scheduled copy of selected columns, create ${link("local-tables", "a local Parquet table")}.</p>`],
       ],
@@ -140,17 +144,18 @@ ${code("YAML", postgresSource)}
       description: "Build an account transfer graph in the console. Connect two files, map nodes and directed edges on the canvas, then publish and verify the result.",
       sections: [
         ["ui-start", "1. Open a new model", ({ asset, link }) => `
-<p>Follow the ${link("install", "installation guide")} to start the console, then sign in as an administrator for this walkthrough. Open a model in <strong>Model library</strong>. Within a model, switch between <strong>Graph Models</strong>, <strong>Data Sources</strong>, and <strong>Query</strong>. The screenshots in this guide show an earlier console layout; follow the current labels in the instructions. Access to editing and publishing depends on your ${link("access", "model permissions")}.</p>
+<p>Follow the ${link("install", "installation guide")} to start the console. Sign in as an administrator and open <strong>Graph Models</strong>. Once you save a model, its header lets you switch between <strong>Graph Models</strong>, <strong>Data Sources</strong>, and <strong>Query</strong> according to your ${link("access", "permissions")}.</p>
+<p>With an empty directory, you can try the order example in your browser before creating anything. Select <code>O101</code> to see Alice’s order paid by Bob, or <code>O102</code> to see an order with no matching payment. Choose <strong>Explore the example → View source records</strong> to inspect the rows. To use your own data, choose <strong>Connect a data source</strong> or <strong>Import YAML</strong>.</p>
 <ol>
   <li>Download ${asset("examples/transfer/accounts.csv", "accounts.csv")} and ${asset("examples/transfer/transfers.jsonl", "transfers.jsonl")}. Put both files in the running server’s catalog directory, set by <code>--catalog-dir</code>. For a separate playground, use the catalog in ${link("first-model", "the first graph tutorial")}, which already contains the files.</li>
-  <li>In <strong>Model library</strong>, select <strong>New model</strong> (or <strong>Create a blank model</strong> if this is your first model). Enter <code>Transfer demo</code> for <strong>Name</strong> and <code>transfer-demo</code> for <strong>Model ID</strong>. Select <strong>Continue</strong>. The ID identifies the model in API calls and client connections.</li>
+  <li>In <strong>Graph Models</strong>, select <strong>New model</strong> (or <strong>Create a blank model</strong> if this is your first model). Enter <code>Transfer demo</code> for <strong>Name</strong> and <code>transfer-demo</code> for <strong>Model ID</strong>. Select <strong>Continue</strong>. The ID identifies the model in API calls and client connections.</li>
 </ol>
-<p>On the first-use screen, <strong>Explore the example</strong> lets you inspect who placed and paid for sample orders without creating a model. Choose <strong>Connect a data source</strong> to start with your own connection. You can also import an existing YAML model.</p>`],
+<p>The setup guide tracks four steps through the first publication. Expand the step number to see the sequence. Use the suggested action to return to an incomplete mapping.</p>`],
         ["ui-sources", "2. Connect the two source files", () => `
 <p>Select <strong>Add data source</strong> in the setup guide. For the second source, use <strong>More tools → Add data source</strong> in the modeling toolbar. In a saved model, use <strong>Data Sources</strong>.</p>
 <dl class="plain-list">
-  <dt>CSV accounts</dt><dd>Select <strong>Configure CSV</strong>. Set the source name to <code>people</code>. Under <strong>Table mappings</strong>, use <strong>Add CSV table</strong> to create <code>accounts</code>. Set <strong>File path</strong> to <code>accounts.csv</code>. Declare <code>id</code> as <code>Int64</code> and <code>name</code> as <code>Utf8</code>, in that order.</dd>
-  <dt>JSON Lines transfers</dt><dd>Select <strong>Configure JSON Lines</strong>. Set the source name to <code>payments</code>. Use <strong>Add JSON Lines table</strong> to create <code>transfers</code> with file path <code>transfers.jsonl</code>. Declare <code>id</code>, <code>src</code>, and <code>dst</code> as <code>Int64</code>, and <code>amount</code> as <code>Decimal128(18, 2)</code>.</dd>
+  <dt>CSV accounts</dt><dd>Select the <strong>CSV</strong> connector. Set the source name to <code>people</code>. Under <strong>Table mappings</strong>, use <strong>Add CSV table</strong> to create <code>accounts</code>. Set <strong>File path</strong> to <code>accounts.csv</code>. Declare <code>id</code> as <code>Int64</code> and <code>name</code> as <code>Utf8</code>, in that order.</dd>
+  <dt>JSON Lines transfers</dt><dd>Select the <strong>JSON Lines</strong> connector. Set the source name to <code>payments</code>. Use <strong>Add JSON Lines table</strong> to create <code>transfers</code> with file path <code>transfers.jsonl</code>. Declare <code>id</code>, <code>src</code>, and <code>dst</code> as <code>Int64</code>, and <code>amount</code> as <code>Decimal128(18, 2)</code>.</dd>
 </dl>
 <p>Use <strong>Add column</strong> to enter each additional field. Leave <strong>Allow nulls</strong> cleared for both <code>id</code> columns. Select <strong>Add to draft</strong> after configuring each source. File paths refer to files on the GraphLake server.</p>`],
         ["ui-node", "3. Map the Account node label", () => `
@@ -166,12 +171,13 @@ ${code("YAML", postgresSource)}
   <li>Under <strong>Endpoint mapping</strong>, enter <code>src</code> for <strong>Start</strong> and <code>dst</code> for <strong>End</strong>. The <code>id</code> shown to the right of each arrow is the matching key column on <code>Account</code>. Under <strong>Properties</strong>, add <code>amount</code>.</li>
 </ol>
 <p>The canvas shows labels and edge types. The loop means that both endpoints have the <code>Account</code> label. The values in each transfer row determine which two account records it connects.</p>
-<figure>${image("model-editor", "English GraphLake console showing the Transfer edge selected and src and dst mapped to Account.id")}<figcaption>Select a node or edge on the canvas to reopen its mappings. The <strong>Nodes</strong> and <strong>Edges</strong> toolbar lists can also take you to a specific label or edge type.</figcaption></figure>
+<figure>${image("model-editor", "English GraphLake console showing the Transfer edge selected and src and dst mapped to Account.id")}<figcaption>An earlier console showing the Transfer mapping. Select an edge or node on the canvas to reopen its details.</figcaption></figure>
+<p>On wider screens, search <strong>Structure</strong> by node label or edge type. Each node lists its business key, and each edge shows its start and end labels. Choose a name to inspect the mapping or use <strong>+</strong> beside a group to add a type. Use <strong>Toggle structure panel</strong> to give the canvas more room. On narrow screens, open <strong>Browse model → Nodes</strong> or <strong>Edges</strong>.</p>
 <p>For a larger model, drag a node or use the arrow keys to reposition it. Use <strong>Layout</strong> and the zoom controls to adjust the view. These controls change the drawing while preserving the mappings.</p>`],
         ["publish", "5. Save, validate, and publish", ({ code, link }) => `
 <ol>
   <li>Select <strong>Save draft</strong> to keep the mapping. In <strong>More tools</strong>, use <strong>Validate schema</strong> to check the mapping and <strong>Validate data</strong> to check the source rows. For example, check for duplicate keys or transfers whose endpoints have no matching account.</li>
-  <li>Select <strong>Save and publish</strong> or <strong>Publish draft</strong> when no business validation is required, including the first publication. If the model has business tasks, select <strong>Preview and publish</strong>, review the scenario findings, and confirm publication. The server checks the model and applicable business scenarios. A successful publication shows the active revision. If saving or publishing is unavailable, check the setup guide and confirm your ${link("access", "permissions")}.</li>
+  <li>For this first publication, choose <strong>Publish model</strong> in the setup guide. For later edits, choose <strong>Save and publish</strong> or <strong>Publish draft</strong>. If the model requires business validation, use <strong>Preview and publish</strong>, review the scenario findings, and confirm. The model header shows the active revision. If an action is unavailable, check the setup guide and your ${link("access", "permissions")}.</li>
   <li>Open <strong>Query</strong> in the <code>Transfer demo</code> workspace and select <strong>Cypher</strong>, then paste and run this query.</li>
 </ol>
 ${code("Cypher", directTransfers.replace("$account_id", "1"))}
@@ -191,7 +197,8 @@ ${code("YAML", mapping)}
       description: "Run a parameterized query, switch between result views, and follow relationships one hop at a time in the console.",
       sections: [
         ["run", "Run against a published model", ({ code, link }) => `
-<p>Open a published model in <strong>Model library</strong> and select <strong>Query</strong> in its workspace. For this walkthrough use <code>Transfer demo</code> from ${link("model", "the canvas modeling tutorial")}. The published <code>graph</code> model from ${link("first-model", "Build your first graph")} works with the same query.</p>
+<p>In <strong>Graph Models</strong>, choose <strong>Query</strong> beside a published model or open the model and select its <strong>Query</strong> tab. Users with only query access can start from <strong>Query</strong> in the top navigation. Use <code>Transfer demo</code> from ${link("model", "the canvas tutorial")} or the published <code>graph</code> model from ${link("first-model", "Build your first graph")}.</p>
+<p>Before the first run, <strong>Graph schema</strong> shows the published types. Under <strong>Quick starters</strong>, choose <strong>Sample Transfer edges</strong> to run the displayed Cypher against this model. Select <strong>Graph</strong> to inspect up to 25 transfers. If you’ve edited the default statement, running a sample keeps your edits in the editor.</p>
 <p>Choose <strong>Cypher</strong> next to <strong>Run query</strong> and paste this into <strong>Query statement</strong>. It returns the path <code>p</code> for the canvas, plus the sender, recipient, and amount for the table. See ${link("query-recipes", "query recipes")} for SQL and Gremlin examples.</p>
 ${code("Cypher", workbenchPath)}`],
         ["parameters", "Set Cypher parameters", ({ code, image }) => `
@@ -202,7 +209,7 @@ ${code("Cypher", workbenchPath)}`],
 </ol>
 ${code("JSON", '{"account_id":1}')}
 <p>If the query reports a parameter error, check that you entered a JSON object with double-quoted keys and that each key matches the name after <code>$</code> in the statement. The parameter field appears when Cypher is selected. Use <strong>Query scope</strong> for graph-wide predicates and snapshot time. Open <strong>Advanced</strong> to configure the timeout, capture of full results, freshness policy, or published CSR. Leave <strong>Timeout (ms)</strong> empty to use the server default. See <a href="../troubleshoot/#query">Troubleshoot a query error</a> for other failure codes.</p>
-<figure>${image("query-parameters", "English Query workspace with account_id set to 1 and the Table tab showing Alice, Bob, and 12.25")}<figcaption>Earlier console screenshot. Open <strong>Parameters</strong> below the editor to enter the JSON object.</figcaption></figure>`],
+<figure>${image("query-parameters", "English Query workspace with account_id set to 1 and the Table tab showing Alice, Bob, and 12.25")}<figcaption>The screenshots on this page show an earlier console. Open <strong>Parameters</strong> below the editor to enter the JSON object.</figcaption></figure>`],
         ["views", "Switch result views", () => `
 <p>Use the tabs above the results to inspect the query output or the published schema.</p>
 <p>On small screens, the model header provides direct links to the workspaces available to you. An automatically fitted result graph adapts to changes in window size. Manual pan and zoom are preserved until you choose <strong>Fit graph to view</strong> or <strong>Reset view</strong>.</p>
@@ -232,7 +239,7 @@ ${code("JSON", '{"account_id":1}')}
       sections: [
         ["load", "Create and load a local table", ({ link }) => `
 <ol>
-  <li>As an administrator, ${link("sources", "add the source and save the model draft")}. Open <strong>Data Sources → Local tables and sync</strong> or <strong>Graph Models → Local tables</strong>.</li>
+  <li>As an administrator, ${link("sources", "add the source and save the model draft")}. In the saved model, open <strong>Data Sources → Local tables and sync</strong>. From the canvas, use <strong>Browse model → Local tables</strong>.</li>
   <li>Select <strong>Create local table</strong> and enter a name. Under <strong>External source table</strong>, browse to the source, choose the table, and select <strong>Use this table</strong>.</li>
   <li>In <strong>Columns and primary key</strong>, keep every field used by the model’s keys, endpoints, and properties. For the SQLite sample, name the copy <code>accounts_local</code>, choose <code>ledger.accounts</code>, and keep <code>id</code>, <code>name</code>, and <code>updated_seq</code>.</li>
   <li>Set the refresh method below. Leave <strong>Load immediately</strong> checked and select <strong>Create local table</strong> to start the first load in the background. If you clear it, select <strong>Load copy</strong> on the table card later.</li>
@@ -246,10 +253,10 @@ ${code("JSON", '{"account_id":1}')}
 <p>The first load reads the full source table, including when the configured method is incremental. Later incremental loads reread the committed watermark boundary and merge by key. The key must be stable, unique, and non-null. Advance the watermark on every insert or update. Use a full reconciliation for physical deletes and changes outside the lookback window.</p>
 <p>While creating an incremental table, you can set a <strong>Lookback window</strong> in the watermark column’s units to reread earlier rows. If the source records deletions in a non-null boolean or integer column, select it under <strong>Soft-delete column</strong> to remove the matching keys during incremental refresh.</p>
 <p>On an existing table, <strong>Refresh settings → Save settings</strong> changes the method, intervals, or timeout for the next run. A table needs a key and watermark set at creation to offer incremental mode. Create a new table to change the source, selected columns, key, or watermark. To run a one-off full load, select <strong>More actions → Run full load</strong>. <strong>Sync now</strong> uses the configured refresh method.</p>
-<figure>${image("local-sync-settings", "English Create local table dialog with id checked as the primary key and updated_seq selected for incremental refresh")}<figcaption>The left checkboxes select columns to load. The right checkbox marks <code>id</code> as the primary key.</figcaption></figure>`],
+<figure>${image("local-sync-settings", "English Create local table dialog with id checked as the primary key and updated_seq selected for incremental refresh")}<figcaption>The screenshots on this page show an earlier console. The left checkboxes select columns to load. The right checkbox marks <code>id</code> as the primary key.</figcaption></figure>`],
         ["status", "Check sync status and load history", ({ code, image }) => `
 <p>Open <strong>Local tables and sync</strong> for the selected model and find the table by name or source. The table card shows the latest job status, rows from the latest successful load, refresh policy, next refresh, and last full reconciliation. The <strong>Copy ready</strong> count tracks tables with a usable snapshot.</p>
-<figure>${image("local-tables", "GraphLake 1.1.9 sync panel showing four committed rows and the schedule for transfers_local")}<figcaption>Use the table card to check the schedule and open refresh settings or load history.</figcaption></figure>
+<figure>${image("local-tables", "GraphLake 1.1.9 sync panel showing four committed rows and the schedule for transfers_local")}<figcaption>In this v1.1.9 screenshot, use the table card to check the schedule and open refresh settings or load history.</figcaption></figure>
 <p>Select <strong>Load history</strong> on the table card for the last 20 runs. Each entry shows the mode, trigger, status, duration, and row counts. <strong>Rows read</strong> can include rows at the watermark boundary. <strong>Total after commit</strong> is the size of the resulting copy. If a run fails, read the error on the card or in history and follow the <a href="../troubleshoot/#sync">sync troubleshooting steps</a>.</p>
 <details class="example-details"><summary>Try an incremental update with the SQLite sample</summary>
 <p>After the first load shows three rows, run this command on the sample database. Select <strong>Sync now</strong> on <code>accounts_local</code> and open <strong>Load history</strong>. With the default lookback of zero, two rows are read (watermarks <code>3</code> and <code>4</code>), and the copy has three rows after commit.</p>
@@ -280,10 +287,10 @@ ${code("YAML", "managed_local_tables: true\nlocal_snapshot_retention_seconds: 86
   <dt><code>/mcp/query</code></dt><dd>Discover visible models and published schema, then run bounded read-only queries.</dd>
   <dt><code>/mcp/modeling</code></dt><dd>Read, validate, create, and save authorized drafts. Creating a draft requires Modeling rights on both an approved template and the preauthorized new model ID.</dd>
 </dl>
-<figure>${image("mcp-settings", "English MCP Services settings showing query and modeling enabled with model publishing unchecked")}<figcaption>Use the independent switches to enable the services needed by your client.</figcaption></figure>`],
+<figure>${image("mcp-settings", "English MCP Services settings showing query and modeling enabled with model publishing unchecked")}<figcaption>The screenshots on this page show an earlier console. Use the independent switches to enable the services needed by your client.</figcaption></figure>`],
         ["token", "Generate a personal token", ({ image }) => `
 <ol>
-  <li>Sign in as the member the AI client will represent and open <strong>AI</strong>. Expand <strong>My permissions</strong> to check model access.</li>
+  <li>Sign in as the member the AI client will represent and open <strong>AI</strong> from the top navigation. Expand <strong>My permissions</strong> to check model access.</li>
   <li>In <strong>Personal token</strong>, select <strong>Generate personal token</strong> and then <strong>Copy token</strong>. Save it in the client’s credential store before leaving or refreshing the page. The token is revealed only during issuance.</li>
 </ol>
 <p>Each user has one active token, valid for 90 days. Use <strong>Manage token</strong> to replace or revoke it. Generating a replacement invalidates the old token. For a member with MCP access and console sign-in disabled, an administrator can select <strong>Issue MCP token</strong> and save the member in <strong>Access Control → Members</strong>.</p>

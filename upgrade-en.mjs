@@ -1,3 +1,4 @@
+import { release, releasePage } from "./examples.mjs";
 import {
   clusterCheckpoint, colocatedUpgrade, handoffCoordinator, restoreClusterCheckpoint, rollbackCoordinator, rollbackWorker,
   standaloneBackup, standaloneRollback, standaloneUpgrade, upgradeCanary, upgradeCoordinator, upgradeInit, upgradeNodeBackup,
@@ -9,7 +10,7 @@ export default {
   description: "Keep a restorable checkpoint, upgrade standalone or clustered GraphLake, and verify the same model and query before reopening traffic.",
   sections: [
     ["plan", "Plan the maintenance window", ({ asset, code, link }) => `
-<p>The commands use Debian 12 with systemd, releases under <code>/opt/graphlake/releases/</code>, and an upgrade from <code>v1.1.8</code> to <code>v1.1.9</code>. Read the <a href="https://github.com/SamuelSupe/graphlake/releases/tag/v1.1.9">target release notes</a> and confirm the old version can read any state the maintenance window may write. For a different target release, change the archive name, download URL, and expected build together.</p>
+<p>The commands use Debian 12 with systemd, releases under <code>/opt/graphlake/releases/</code>, and an upgrade from <code>v1.1.10</code> to <code>${release}</code>. Read the <a href="${releasePage}">target release notes</a> and confirm the old version can read any state the maintenance window may write. For a different target release, change the archive name, download URL, and expected build together.</p>
 <p>Before touching a production host, rehearse with a copy of a known dataset and verify that its checkpoint can be restored. Identify the Coordinator and Worker units, which units share <code>/opt/graphlake/current</code>, the actual client ingress, and which client protocols must pass acceptance. Use a Bash shell on each host and keep it open so later commands can reuse <code>target</code> and <code>checkpoint</code>.</p>
 <p>${asset("examples/upgrade/graphlake-release.sh", "Download graphlake-release.sh")} using the commands below. The helper verifies archive integrity, extracts to a separate directory, and switches the symlink atomically while the specified units are stopped. Keep your existing unit files, startup flags, and drop-ins with this example. Review any unit changes a different release requires before restarting.</p>
 ${code("Shell", upgradeInit)}
@@ -58,7 +59,7 @@ ${code("Shell", upgradeVerify)}
   <li>Open <strong>Query</strong> and verify a known result in <strong>Table</strong>. Expand <strong>Execution details</strong> to confirm the model version and sources. Reconnect and run the ${link("clients", "Bolt and Gremlin examples")} if those protocols serve your applications.</li>
   <li>Review failed requests, local-table freshness and CSR as applicable, and the backup schedule. Reopen traffic and resume jobs after the checks pass.</li>
 </ol>
-<figure>${image("upgrade-model-health", "English GraphLake v1.1.2 Health Checks showing two available sources and two healthy Workers")}<figcaption>After the rollout, run a fresh model health check and expand the results to confirm each Worker and source.</figcaption></figure>
+<figure>${image("upgrade-model-health", "English GraphLake v1.1.2 Health Checks showing two available sources and two healthy Workers")}<figcaption>Both screenshots show the v1.1.2 console. After the rollout, run a fresh model health check and expand the results to confirm each Worker and source.</figcaption></figure>
 <figure>${image("upgrade-query-result", "English GraphLake v1.1.2 Query workspace showing Alice and the model version in Execution details")}<figcaption>Check a known query result and its published revision alongside the health endpoint.</figcaption></figure>`],
     ["rollback", "Roll back a failed upgrade", ({ code, link }) => `
 <p>Keep traffic isolated when the build, readiness, source health, authorization, or known-result check fails. Save the failed node's logs and preserve the newer state for investigation. Before restoring a checkpoint, account for any later writes so they can be reconciled after recovery.</p>

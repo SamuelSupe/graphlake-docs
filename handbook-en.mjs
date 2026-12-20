@@ -91,8 +91,10 @@ ${code("Shell", runSample)}
 ${code("Shell", sampleWorkbench)}
 <ol>
   <li>Open <a href="http://127.0.0.1:7347/">http://127.0.0.1:7347</a> and sign in as <code>admin</code>. If the service is on another machine, forward port <code>7347</code> over SSH.</li>
-  <li>In <strong>Graph Models</strong>, verify that <code>graph</code> is published. Open <strong>Query</strong>, paste the earlier Cypher, and supply <code>{"account_id":1}</code> in <strong>Parameters</strong>.</li>
+  <li>Open <strong>Graph Models</strong>. Press <code>/</code> to search by name (<code>text-files</code>) or model ID (<code>graph</code>). Switch between <strong>List view</strong> and <strong>Card view</strong> with the buttons beside the search box.</li>
+  <li>Choose <strong>Published</strong> and select <strong>Query</strong> for <code>graph</code>. Paste the earlier Cypher and enter <code>{"account_id":1}</code> in <strong>Parameters</strong>.</li>
 </ol>
+<p>Use <strong>Unpublished</strong> to find models with no active revision. <strong>Needs attention</strong> shows failed validation or an unreadable published revision. A model can still serve its published revision while its latest draft fails validation.</p>
 <p>Continue with ${link("model", "the canvas walkthrough")} to build the same mapping yourself, or ${link("sources", "connect your own data")}. Check key types and sample rows before you publish a mapping over production data.</p>`],
     ],
   },
@@ -130,6 +132,7 @@ ${code("Gremlin", twoHopTraversal)}
     description: "Set up people, application service accounts, and AI clients with permissions on the models they need.",
     sections: [
       ["identities", "Choose an identity for the client", ({ link }) => `
+<p>Administrators can open <strong>Overview</strong>, <strong>Graph Models</strong>, <strong>AI</strong>, and <strong>Runtime Settings</strong> from the top navigation. With authentication enabled, open <strong>Access Control</strong> to manage members and roles. On a narrow screen, open the menu beside the GraphLake logo.</p>
 <dl class="plain-list">
   <dt>Member</dt><dd>Use a person’s own account for console work. Console and MCP access can be managed separately.</dd>
   <dt>Service account</dt><dd>Give each application its own token and model role. Use the username <code>svc/&lt;name&gt;</code> for ${link("clients", "HTTP, Bolt, and Gremlin clients")}.</dd>
@@ -142,7 +145,7 @@ ${code("Gremlin", twoHopTraversal)}
   <li>Under <strong>Permissions by model</strong>, find the target model by its ID and tick the actions the user needs. In the screenshot the member <code>demo-analyst</code> gets <strong>Query</strong> and <strong>Modeling</strong> on <code>transfer-demo</code>. Select <strong>Save role</strong>.</li>
   <li>Check the model and member in the roles list. Then sign in as the member and run a small query in ${link("query", "Query")}. With MCP enabled, open <strong>AI → My permissions</strong> and compare the listed models and capabilities with the saved role. After a role change, affected console users need to sign in again.</li>
 </ol>
-<figure>${image("access-model-role", "English New role dialog showing demo-analyst assigned Query and Modeling on the transfer-demo model")}<figcaption>Assign the member and the permissions on the intended model in the same role.</figcaption></figure>`],
+<figure>${image("access-model-role", "English New role dialog showing demo-analyst assigned Query and Modeling on the transfer-demo model")}<figcaption>Shown in an earlier console. Assign the member and the permissions on the intended model in the same role.</figcaption></figure>`],
       ["actions", "Choose model actions", ({ link }) => `
 <dl class="plain-list">
   <dt>Query and Export</dt><dd>Query allows schema inspection, read-only queries, and graph exploration. Full Arrow export requires both Query and Export on the same model.</dd>

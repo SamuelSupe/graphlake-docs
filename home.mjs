@@ -1,5 +1,5 @@
+import { readFile } from "node:fs/promises";
 import { followPath, transferTotals, twoHopTraversal } from "./handbook-examples.mjs";
-import { network } from "./network.mjs";
 
 const connectors = [
   ["postgres", "PostgreSQL"], ["mysql", "MySQL"], ["snowflake", "Snowflake"],
@@ -12,7 +12,32 @@ const queries = [
   ["Gremlin", twoHopTraversal, "gremlin"],
 ];
 
-export function landingPage({ home, articles, assets, href, svg, image, code, transferPath }) {
+const sample = await readFile(new URL("./assets/examples/transfer/transfers.jsonl", import.meta.url), "utf8");
+const transfers = sample.trim().split("\n").map(row => JSON.parse(row));
+const names = ["Alice", "Bob", "Carol"];
+
+function exampleGraph(home) {
+  return `<figure class="mapping-demo">
+    <figcaption><strong>${home.transferSample}</strong><span>${home.selectTransfer}</span></figcaption>
+    <div class="mapping-graph" aria-hidden="true">
+      ${names.map((name, i) => `<div class="account-node">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="16" cy="10" r="5.5"/><path d="M6 27v-2a10 7 0 0 1 20 0v2"/></svg>
+        <strong>${name}</strong><small>id ${i + 1}</small>
+      </div>${i < transfers.length ? `<div class="transfer-edge"><span>$${transfers[i].amount}</span></div>` : ""}`).join("")}
+    </div>
+    <fieldset class="sample-records">
+      <legend>transfers.jsonl</legend>
+      <div aria-hidden="true"><span>id</span><span>src</span><span>dst</span><span>amount</span></div>
+      ${transfers.map(({id, src, dst, amount}, i) => `<label>
+        <input type="radio" name="transfer" value="${id}" ${i === 0 ? "checked" : ""}
+          aria-label="${id} · ${names[src-1]} ${home.paid.replace("{to}", names[dst-1])} $${amount}">
+        <span>${id}</span><span>${src}</span><span>${dst}</span><span>${amount}</span>
+      </label>`).join("")}
+    </fieldset>
+  </figure>`;
+}
+
+export function landingPage({ home, articles, assets, href, svg, code, transferPath }) {
   return `<main class="landing" id="main" tabindex="-1">
     <section class="hero-band" aria-labelledby="overview">
       <div class="shell hero">
@@ -24,7 +49,9 @@ export function landingPage({ home, articles, assets, href, svg, image, code, tr
             <a class="button secondary" href="${href("install")}">${svg("download")}${home.install}</a>
           </div>
         </div>
-        ${network()}
+        <div class="graph-orbit" aria-hidden="true">
+          <canvas width="1000" height="850"></canvas>
+        </div>
       </div>
     </section>
     <nav class="connector-band" aria-label="${articles.datasources.title}">
@@ -39,9 +66,9 @@ export function landingPage({ home, articles, assets, href, svg, image, code, tr
       <div>
         <h2 id="workflow">${home.workflow}</h2>
         <ol class="steps">${home.steps.map(([page, title, body]) => `<li><a href="${href(page)}">
-          ${svg(page)}<div><h3>${title}${svg("arrow")}</h3><p>${body}</p></div></a></li>`).join("")}</ol>
+          <div><h3>${title}${svg("arrow")}</h3><p>${body}</p></div></a></li>`).join("")}</ol>
       </div>
-      <figure class="workbench">${image("workbench", home.workbenchAlt)}</figure>
+      ${exampleGraph(home)}
     </section>
     <section class="recipes" aria-labelledby="examples">
       <div class="shell landing-section">
@@ -65,7 +92,7 @@ export function landingPage({ home, articles, assets, href, svg, image, code, tr
     <section class="shell landing-section use-cases" aria-labelledby="cases">
       <h2 id="cases">${home.casesTitle}</h2>
       <ul class="case-list">${articles["use-cases"].sections.map(([id, title]) => `<li><a href="${href("use-cases")}#${id}">
-        <div><h3>${title}</h3><p>${home.cases[id]}</p></div>${svg("arrow")}</a></li>`).join("")}</ul>
+        <h3>${title}</h3><p>${home.cases[id]}</p>${svg("arrow")}</a></li>`).join("")}</ul>
     </section>
     <nav class="shell pathways" aria-label="${home.more}">
       <h2 id="guides">${home.more}</h2>

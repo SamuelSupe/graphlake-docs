@@ -1,3 +1,5 @@
+import { release } from "./examples.mjs";
+
 const groups = [
   ["databases", "Databases", "数据库", [
     ["postgres", "PostgreSQL", "postgres", "Read relational tables and views. Set the DSN environment variable and select a schema.", "读取关系表和视图。设置 DSN 环境变量，再选择 schema。"],
@@ -56,8 +58,8 @@ export function datasourcePage(zh) {
   return {
     title: zh ? "数据源目录" : "Data source catalog",
     description: zh
-      ? "按连接方式浏览 GraphLake v1.1.9 支持的数据源，找到对应的连接器、配置方式和运行依赖。"
-      : "Browse the data sources supported by GraphLake v1.1.9 and find the connector, settings, and prerequisites for each one.",
+      ? `按连接方式浏览 GraphLake ${release} 支持的数据源，找到对应的连接器、配置方式和运行依赖。`
+      : `Browse the data sources supported by GraphLake ${release} and find the connector, settings, and prerequisites for each one.`,
     entries: groups.flatMap(([, , , items]) => items.map(([key, name, , en, cn, localizedName, config]) => ({
       id: `source-${key}`,
       section: zh && localizedName ? localizedName : name,
@@ -65,8 +67,8 @@ export function datasourcePage(zh) {
     }))),
     sections: [
       ["start", zh ? "接入你的数据" : "Connect your data", ({ link, ref }) => zh
-        ? `<p>先找到下方对应的卡片，再按${link("sources", "数据源接入教程")}在控制台添加连接并核对表结构。卡片中的 <code>type</code> 或 <code>storage.provider</code> 是模型 YAML 中对应的设置。</p><p>字段类型、认证配置和各协议的读取限制见${ref("docs/reference.zh-CN.md#图映射与连接器", "连接器参考")}。</p>`
-        : `<p>Find the connector below, then follow the ${link("sources", "connection walkthrough")} to add it in the console and inspect its tables. The <code>type</code> or <code>storage.provider</code> on each card is the corresponding model YAML setting.</p><p>For field types, authentication, and protocol limits, see the ${ref("docs/reference.zh-CN.md#图映射与连接器", "connector reference")}.</p>`],
+        ? `<p>按名称或类型找到连接器，再按${link("sources", "数据源接入教程")}在控制台添加连接并核对表结构。每个连接器旁的 <code>type</code> 或 <code>storage.provider</code> 是模型 YAML 中对应的设置。</p><p>字段类型、认证配置和各协议的读取限制见${ref("docs/reference.zh-CN.md#图映射与连接器", "连接器参考")}。</p>`
+        : `<p>Find a connector by name or type, then follow the ${link("sources", "connection walkthrough")} to add it in the console and inspect its tables. The <code>type</code> or <code>storage.provider</code> beside each connector is the corresponding model YAML setting.</p><p>For field types, authentication, and protocol limits, see the ${ref("docs/reference.zh-CN.md#图映射与连接器", "connector reference")}.</p>`],
       ...groups.map(([id, en, cn, entries]) => [id, zh ? cn : en, ({ assets }) => `
 <ul class="datasource-grid" role="list">
   ${entries.map(([key, name, icon, english, chinese, chineseName, config = "type: " + key]) => `

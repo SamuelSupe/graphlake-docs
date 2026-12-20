@@ -3,12 +3,11 @@ import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { posix } from "node:path";
 import { reference, repository, release, releasePage } from "./examples.mjs";
 import { landingPage } from "./home.mjs";
-import { network } from "./network.mjs";
 import en from "./en.mjs";
 import zh from "./zh.mjs";
 
 const versioned = {};
-for (const file of ["site.js", "site.css", "home.css", "theme-tokens.css"]) {
+for (const file of ["site.js", "site.css", "home.css", "guide.css", "network.mjs", "theme-tokens.css"]) {
   const data = await readFile(new URL(`./assets/${file}`, import.meta.url));
   versioned[file] = `${file}?v=${createHash("sha256").update(data).digest("hex").slice(0, 10)}`;
 }
@@ -89,6 +88,32 @@ function formatCode(language, value) {
     (word, keyword) => `<span class="${keyword ? "keyword" : "function"}">${word}</span>`);
 }
 
+// The three entry points share the same isometric plane and drawing scale.
+const guideArt = {
+  install: `<path class="solid" d="M14 45 58 23l44 22v10L58 77 14 55z"/>
+    <path d="m14 45 44 22 44-22M58 67v10m27-21 9-4.5"/>
+    <path class="sheet" d="M14 32 58 10l44 22-44 22z"/>
+    <path d="M14 32v13m88-13v13M58 54v13" stroke-dasharray="2 4"/>
+    <path class="solid" d="m46 33 12 6 12-6M58 39V4" stroke-width="2.5"/> `,
+  "first-model": `<path class="sheet" d="M5 51 58 24l53 27-53 27z"/>
+    <path d="M26 44v8m32-31v31m31 1v-9" stroke-dasharray="2 4"/>
+    <path d="m26 44 32-24 31 24-31 16zM58 20v40"/>
+    <circle class="solid" cx="26" cy="44" r="7"/><circle class="solid" cx="89" cy="44" r="7"/>
+    <circle class="solid" cx="58" cy="60" r="7"/><circle class="node" cx="58" cy="20" r="10"/> `,
+  quickstart: `<path class="sheet" d="m10 55 36-18 60 30-36 18z"/>
+    <path class="solid" d="M28 7 94 40v41L28 48z"/>
+    <path class="solid" d="M22 10 88 43v41L22 51z"/>
+    <path d="m22 10 6-3m60 36 6-3m-6 44 6-3M22 21l66 33"/>
+    <path d="m29 19 0.3.15m5 2.5.3.15m5 2.5.3.15" stroke-width="2.6"/>
+    <path d="m35 37 9 11-9 2m15 6 16 8" stroke-width="2.4"/> `,
+};
+
+function guideIllustration(page) {
+  return `<svg class="guide-art" viewBox="0 0 116 90" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+    ${guideArt[page]}
+  </svg>`;
+}
+
 function renderPage(locale, slug) {
   const { ui, home, articles } = locales[locale];
   const article = articles[slug];
@@ -109,10 +134,12 @@ function renderPage(locale, slug) {
   </div>`;
   const image = (name, alt, eager = false) => `<a class="screenshot" href="${assets}${name}.jpg"><img src="${assets}${name}.jpg" width="${name === "workbench" || name === "local-tables" ? 1280 : 1512}" height="${screenshotHeights[name]}" alt="${escape(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}></a>`;
   const asset = (path, label) => `<a href="${assets}${path}" download>${label}</a>`;
-  const guideLinks = (items) => `<ul class="guide-links">${items.map(([page, label, body]) => {
-    const icon = { install: "download", "first-model": "model", quickstart: "terminal" }[page];
-    return `<li><a href="${href(page)}">${icon ? svg(icon) : ""}<strong>${label}${svg("arrow")}</strong><span>${body}</span></a></li>`;
-  }).join("")}</ul>`;
+  const guideLinks = (items) => `<ul class="guide-links">${items.map(([page, label, body]) => `
+    <li><a href="${href(page)}">
+      ${guideArt[page] ? guideIllustration(page) : ""}
+      <strong>${label}${svg("arrow")}</strong>
+      <span>${body}</span>
+    </a></li>`).join("")}</ul>`;
   const transferPath = `<div class="transfer-path" role="img" aria-label="${ui.transferPath}">
     <strong>Alice</strong><span>$12.25${svg("arrow")}</span>
     <strong>Bob</strong><span>$25.50${svg("arrow")}</span><strong>Carol</strong>
@@ -121,10 +148,10 @@ function renderPage(locale, slug) {
 
   function navGroups() {
     const groupIcons = { start: "book", guides: "layers", integration: "query", operations: "servers" };
-    return groups.map(([group, entries]) => `<div class="nav-group">
-      <p>${svg(groupIcons[group])}${ui[group]}</p>
+    return groups.map(([group, entries]) => `<details class="nav-group" open>
+      <summary>${svg(groupIcons[group])}${ui[group]}</summary>
       <ul>${entries.map(page => `<li><a href="${href(page)}"${page === slug ? ' aria-current="page"' : ""}>${page === "docs" ? ui.index : articles[page].title}</a></li>`).join("")}</ul>
-    </div>`).join("");
+    </details>`).join("");
   }
 
   function searchGuide() {
@@ -137,11 +164,16 @@ function renderPage(locale, slug) {
           ${isIndex ? `<button type="submit">${ui.searchAction}</button>` : `<button type="button" data-close>${ui.close}</button>`}
         </div>
       </form>
-      ${isIndex ? "" : `<nav class="search-suggestions" aria-label="${ui.guides}">
+      ${isIndex ? "" : `<nav class="search-suggestions" aria-label="${ui.guides}"><strong>${ui.guides}</strong>
         ${["first-model", "datasources", "query-recipes", "troubleshoot"].map(page => link(page, articles[page].title + svg("arrow"))).join("")}
       </nav>`}
       <p class="search-status" role="status"></p>
       <ul class="search-results" hidden></ul>
+      ${isIndex ? "" : `<div class="search-keys" aria-hidden="true">
+        <span><kbd>↑</kbd><kbd>↓</kbd>${ui.navigateResults}</span>
+        <span><kbd>↵</kbd>${ui.openResult}</span>
+        <span><kbd>Esc</kbd>${ui.close}</span>
+      </div>`}
     </search>`;
   }
 
@@ -159,41 +191,73 @@ function renderPage(locale, slug) {
       });
   }
 
+  function catalogSearch() {
+    return `<search class="catalog-search" hidden>
+      <label class="search-field">
+        ${svg("search")}
+        <input type="search" aria-label="${ui.filterSources}" placeholder="${ui.filterSources}" autocomplete="off" spellcheck="false">
+      </label>
+      <span role="status" data-count="${ui.sourceCount}" data-empty="${ui.noSources}"></span>
+      <button type="button" hidden>${ui.clearFilter}</button>
+    </search>`;
+  }
+
   function articlePage() {
     const sections = article.sections;
+    const guideVersion = `<a class="guide-version" href="${releasePage}" aria-label="${ui.release} · ${release}">${release}${svg("external")}</a>`;
+    const sectionBody = sections.map(([id, heading, body]) => `
+      <section class="doc-section" aria-labelledby="${id}">
+        <h2 id="${id}"><a href="#${id}">${heading}</a></h2>
+        ${body(context)}
+        ${slug === "datasources" && id === "start" ? catalogSearch() : ""}
+      </section>`).join("");
+
+    if (isIndex) {
+      return `<main class="doc-index doc" id="main" tabindex="-1">
+        <header class="doc-heading">
+          <div>
+            <h1>${article.title}</h1>
+            <p class="lead">${article.description}</p>
+          </div>
+          ${searchGuide()}
+        </header>
+        ${sectionBody}
+      </main>`;
+    }
+
+    const [category] = groups.find(([, entries]) => entries.includes(slug));
     const sectionLinks = `<ul>${sections.map(([id, heading]) => `<li><a href="#${id}">${heading}</a></li>`).join("")}</ul>`;
     const articleNav = pages.filter(Boolean);
     const index = articleNav.indexOf(slug);
     const previous = articleNav[index - 1];
     const next = articleNav[index + 1];
-    return `<div class="doc-layout${isIndex ? " doc-index" : ""}">
+    return `<div class="doc-layout">
       <div class="doc-rail">
         <button class="guide-toggle" type="button" popovertarget="guide-menu" aria-controls="guide-menu" hidden>${svg("book")}${ui.contents}</button>
         <nav class="guide-menu" id="guide-menu" aria-label="${ui.contents}">${navGroups()}</nav>
       </div>
       <main class="doc" id="main" tabindex="-1">
         <header class="doc-heading">
-          ${isIndex ? network(true) : ""}
-          ${isIndex ? "" : `<nav class="breadcrumb" aria-label="${ui.breadcrumb}">
-            <ol><li>${link("docs", ui.docs)}</li><li aria-current="page">${article.title}</li></ol>
-          </nav>`}
+          <nav class="breadcrumb" aria-label="${ui.breadcrumb}">
+            <ol><li>${link("docs", ui.docs)}</li><li>${ui[category]}</li></ol>
+            ${guideVersion}
+          </nav>
           <h1>${article.title}</h1>
           <p class="lead">${article.description}</p>
         </header>
-        ${isIndex ? searchGuide() : ""}
-        ${isIndex ? "" : `<details class="inline-outline"><summary>${ui.onPage}</summary>${sectionLinks}</details>`}
-        ${sections.map(([id, heading, body]) => `<section class="doc-section" aria-labelledby="${id}"><h2 id="${id}">${heading}</h2>${body(context)}</section>`).join("")}
+        <details class="inline-outline"><summary>${ui.onPage}</summary>${sectionLinks}</details>
+        ${sectionBody}
         <nav class="pagination" aria-label="${ui.contents}">
           ${previous ? `<a class="previous" href="${href(previous)}"><small>${ui.previous}</small><span>${svg("arrow")}${articles[previous].title}</span></a>` : ""}
           ${next ? `<a class="next" href="${href(next)}"><small>${ui.next}</small><span>${articles[next].title}${svg("arrow")}</span></a>` : ""}
         </nav>
       </main>
-      ${isIndex ? "" : `<aside class="outline"><nav aria-label="${ui.onPage}"><strong>${ui.onPage}</strong>${sectionLinks}</nav></aside>`}
+      <aside class="outline"><nav aria-label="${ui.onPage}"><strong>${ui.onPage}</strong>${sectionLinks}</nav></aside>
     </div>`;
   }
 
   const primary = [
-    ["", ui.overview], ["docs", ui.docsNav], ["datasources", ui.catalog], ["use-cases", articles["use-cases"].title],
+    ["", ui.overview], ["datasources", ui.catalog], ["use-cases", articles["use-cases"].title], ["docs", ui.docsNav],
   ];
   const selectedPage = primary.some(([page]) => page === slug) ? slug : "docs";
   const brand = `<a class="brand" href="${href("")}"><img src="${assets}graphlake-logo.png" width="44" height="44" alt="">GraphLake</a>`;
@@ -222,10 +286,12 @@ try {
 <link rel="preload" href="${assets}geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${assets}${versioned["theme-tokens.css"]}">
 <link rel="stylesheet" href="${assets}${versioned["site.css"]}">
-${article ? "" : `<link rel="stylesheet" href="${assets}${versioned["home.css"]}">`}
+<link rel="stylesheet" href="${assets}${versioned["guide.css"]}">
+${article ? "" : `<link rel="stylesheet" href="${assets}${versioned["home.css"]}">
+<script src="${assets}${versioned["network.mjs"]}" type="module"></script>`}
 <script src="${assets}${versioned["site.js"]}" defer></script>
 </head>
-<body>
+<body class="${article ? "handbook" : "product"}">
 <a href="#main" class="skip">${ui.skip}</a>
 <header class="site-header">
   <div class="shell topbar">
@@ -234,7 +300,7 @@ ${article ? "" : `<link rel="stylesheet" href="${assets}${versioned["home.css"]}
       <div class="primary-links" id="primary-links">
         ${primary.map(([page, label]) => `<a href="${href(page)}"${slug === page ? ' aria-current="page"' : page === selectedPage ? ' class="selected"' : ""}>${label}</a>`).join("")}
       </div>
-      <a class="nav-search" data-search-link href="${href("docs")}#guide-query" aria-label="${ui.search}" title="${ui.search}">${svg("search")}${article ? `<span>${ui.search}</span><kbd>/</kbd>` : ""}</a>
+      <a class="nav-search" data-search-link href="${href("docs")}#guide-query" aria-label="${ui.search}" title="${ui.search}">${svg("search")}<span>${ui.searchHint}</span><kbd>/</kbd></a>
       <a class="github" href="${repository}" aria-label="GitHub">${svg("github")}<span>GitHub</span></a>
       <a class="language-link" data-language href="${otherPage}" lang="${other}" hreflang="${other}" aria-label="${ui.language}">${svg("globe")}<span>${ui.language}</span><b aria-hidden="true">${other === "en" ? "EN" : "中文"}</b></a>
       <button class="nav-icon theme-toggle" type="button" aria-label="${ui.darkMode}" title="${ui.darkMode}" aria-pressed="false" hidden>
@@ -245,7 +311,7 @@ ${article ? "" : `<link rel="stylesheet" href="${assets}${versioned["home.css"]}
   </div>
 </header>
 ${isIndex ? "" : `<dialog aria-label="${ui.search}" class="search-dialog">${searchGuide()}</dialog>`}
-${article ? articlePage() : landingPage({ home, articles, assets, href, svg, image, code, transferPath })}
+${article ? articlePage() : landingPage({ home, articles, assets, href, svg, code, transferPath })}
 <footer class="site-footer"><div class="shell footer-row">${brand}<nav aria-label="${ui.footer}">${link("docs", ui.docs)} <a href="${releasePage}">${ui.release} · ${release}</a> <a href="${repository}">GitHub${svg("external")}</a></nav></div></footer>
 </body>
 </html>

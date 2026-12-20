@@ -57,7 +57,7 @@ ${code("Shell flags", haFlags)}
   <dt>映射不兼容</dt><dd>根据异常位置核对表、字段、业务键及边端点类型，修正草稿后校验并发布。</dd>
   <dt>Worker 异常 / 无法连接</dt><dd>检查列出的 Worker 进程和私有网络路由。如果该 Worker 列出了不可用来源，从 Worker 所在主机核对读取权限、文件挂载和凭据。</dd>
 </dl>
-<figure>${image("ops-health", "英文 Health Checks 页面显示 Transfer demo 的两个可用来源和两个正常 Worker")}<figcaption>展开模型摘要可查看每个来源和 Worker 的检查结果。</figcaption></figure>
+<figure>${image("ops-health", "英文 Health Checks 页面显示 Transfer demo 的两个可用来源和两个正常 Worker")}<figcaption>本页截图来自 v1.1.1 控制台。展开模型摘要可查看每个来源和 Worker 的检查结果。</figcaption></figure>
 <p>节点离线时，参见<a href="../troubleshoot/#worker">Worker 排查步骤</a>。</p>`],
       ["telemetry", "配置日志和 OpenTelemetry", ({ image, ref }) => `
 <ol>
@@ -98,7 +98,7 @@ ${code("Shell", installMonitor)}`],
   <li>点击<strong>刷新备份状态</strong>，查看<strong>定时备份</strong>和<strong>异地副本校验</strong>。核对最近尝试、失败时的最近成功时间以及数据检查点。状态文件放在独立目录时，设置 <code>GRAPHLAKE_BACKUP_STATUS_DIR</code> 并为服务用户授权读取。</li>
 </ol>
 <p>控制归档含密码哈希等凭据数据，应将归档和相关文件保存在私有存储中，并校验异地副本。外部源数据按下文说明保存到同一检查点。</p>
-<figure>${image("ops-backups", "英文 Backup and Recovery 页面显示手动备份前提、定时备份、异地副本校验和恢复入口")}<figcaption>截图展示单机控制台。在启用故障接管并配置备份目录的 Coordinator 上，同一面板会提供<strong>立即备份</strong>。</figcaption></figure>`],
+<figure>${image("ops-backups", "英文 Backup and Recovery 页面显示手动备份前提、定时备份、异地副本校验和恢复入口")}<figcaption>图为 v1.1.1 控制台。截图展示单机控制台。在启用故障接管并配置备份目录的 Coordinator 上，同一面板会提供<strong>立即备份</strong>。</figcaption></figure>`],
       ["standalone", "备份与还原单机部署", ({ link }) => `
 <p>停止服务后，以私有权限复制完整 catalog，包含隐藏的发布归档、认证文件和本地表。模型引用的外部文件、数据库以及服务配置需要分别备份。还原时先停止目标服务，恢复 catalog、文件权限与匹配的源数据，再启动。在${link("monitoring", "监控指南")}中按步骤核对就绪状态、发布版本和结果已知的查询。</p>`],
       ["backup", "1. 导出控制状态并校验副本", ({ code, link }) => `
@@ -120,7 +120,7 @@ ${code("JSON", recoveryManifest)}
   <li>填写目标站的<strong>恢复令牌</strong>并点击<strong>读取状态</strong>。在<strong>异地备份</strong>中选择<strong>恢复检查点</strong>，点击<strong>检查恢复点</strong>，核对检查点时间、表数和文件数。</li>
   <li>点击<strong>开始恢复 → 确认恢复</strong>，查看<strong>恢复进度</strong>。依次检查备份校验、文件与本地表恢复、适用时的 PostgreSQL 恢复以及控制状态导入。开始写入后若中断，使用同一个恢复点重试。</li>
 </ol>
-<figure>${image("ops-restore-target", "英文 Restore backup 对话框显示目标站 HTTPS 地址和 Open target site 按钮")}<figcaption>先打开独立的目标站，再选择并检查恢复点。</figcaption></figure>
+<figure>${image("ops-restore-target", "英文 Restore backup 对话框显示目标站 HTTPS 地址和 Open target site 按钮")}<figcaption>图为 v1.1.1 控制台。先打开独立的目标站，再选择并检查恢复点。</figcaption></figure>
 <p>备份或恢复报错时，参见<a href="../troubleshoot/#backup-restore">备份与恢复故障排查</a>。</p>`],
       ["cutover", "4. 通过验收后接入流量", ({ link }) => `
 <ol>

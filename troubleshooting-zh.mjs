@@ -16,15 +16,15 @@ ${code("Shell", "sudo journalctl -u graphlake.service --since '30 minutes ago' -
 <p>分享诊断信息前，去掉口令、令牌、连接串和客户数据。探针及日志配置见${link("monitoring", "监控与遥测指南")}。</p>`],
     ["source", "数据源连接失败", ({ image, link }) => `
 <ol>
-  <li><strong>找出失败的数据源。</strong>在<strong>数据源（Data Sources）</strong>中选择模型，从来源卡片打开<strong>浏览表和字段（Browse tables and columns）</strong>。记录是列出表时失败，还是打开某个表时失败。再到<strong>运行配置 → 健康检查 → 模型健康（Model health）</strong>，点击<strong>检查（Check）</strong>并展开明细，核对发布版本的来源状态和当前草稿配置。</li>
+  <li><strong>找出失败的数据源。</strong>在<strong>图模型</strong>中打开目标模型，进入<strong>数据源</strong>，在对应行选择<strong>浏览表与字段（Browse tables and columns）</strong>。记录是列出表时失败，还是打开某个表时失败。再到<strong>运行配置 → 健康检查 → 模型健康（Model health）</strong>，点击<strong>检查（Check）</strong>并展开明细，核对发布版本的来源状态和当前草稿配置。</li>
   <li><strong>按报错修复依赖。</strong>网络或 TLS 报错时，从 GraphLake 服务所在主机检查地址、端口、DNS、防火墙、CA 信任和证书名称。认证报错时，核对服务进程中的 DSN 环境变量，以及账号对目标 schema 和表的读取权限。文件或对象存储报错时，以服务账号检查路径、挂载、桶、前缀和读取权限。如果某个 Worker 也报告来源不可用，在该节点做同样的检查。</li>
   <li><strong>从来源和查询两处复验。</strong>先确认能浏览预期的表和字段。若修改了草稿连接，保存、校验并发布修正后的模型。再次点击<strong>检查</strong>，确认已发布模型的来源可用，然后运行一条使用该来源的已知结果查询。</li>
 </ol>
-<figure>${image("trouble-source", "英文 Model health 面板显示 people 来源不可用，两个数据源中有一个可用")}<figcaption>展开发布模型的健康检查结果，查看失败的数据源和报告该问题的 Worker。</figcaption></figure>
+<figure>${image("trouble-source", "英文 Model health 面板显示 people 来源不可用，两个数据源中有一个可用")}<figcaption>本页截图来自旧版控制台。展开发布模型的健康检查结果，查看失败的数据源和报告该问题的 Worker。</figcaption></figure>
 <p>连接器参数见${link("sources", "连接与浏览数据源")}和${link("datasources", "数据源目录")}。</p>`],
     ["sync", "本地表同步失败", ({ image, link }) => `
 <ol>
-  <li><strong>打开单次运行记录。</strong>在<strong>数据源 → 本地表与同步（Local tables and sync）</strong>中选择模型，找到本地表，打开<strong>加载历史（Load history）</strong>。记录失败或中断的时间、模式、触发方式和错误，再到活动服务的日志里查相同时间段。已有已提交副本时，模型可能仍在读取旧数据。</li>
+  <li><strong>打开单次运行记录。</strong>先打开模型，再选择<strong>数据源 → 本地表与同步（Local tables and sync）</strong>，找到本地表，打开<strong>加载历史（Load history）</strong>。记录失败或中断的时间、模式、触发方式和错误，再到活动服务的日志里查相同时间段。已有已提交副本时，模型可能仍在读取旧数据。</li>
   <li><strong>修复原因再重跑。</strong>缺表或缺字段时，浏览上游表并与同步所选字段对照。增量失败时，检查主键是否为空或重复、水位是否为空或类型不兼容，以及最近一次成功后有哪些源数据变更。存储错误时，检查 catalog 可写空间及权限，或托管对象存储配置。进程中断后，先确认旧任务已进入结束状态。排查期间保留已提交的副本。</li>
   <li><strong>重试并确认数据已更新。</strong>首次加载用<strong>加载副本（Load copy）</strong>，后续按配置同步用<strong>立即同步（Sync now）</strong>。如存在源表物理删除或回看窗口之外的更正，用<strong>更多操作 → 运行全量加载（Run full load）</strong>对账。确认最新任务成功，对照<strong>提交后总计（Total after commit）</strong>和受影响的主键，再通过使用本地副本的模型查询这些记录。定时同步还要核对下一次执行时间。</li>
 </ol>

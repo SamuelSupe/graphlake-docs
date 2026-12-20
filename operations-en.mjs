@@ -57,7 +57,7 @@ ${code("Shell flags", haFlags)}
   <dt>Incompatible mapping</dt><dd>Use the reported table, field, or mapping location to check columns, business keys, and endpoint types. Correct the draft, validate it, and publish.</dd>
   <dt>Worker unavailable / Connection failed</dt><dd>Check the listed Worker process and its private network route. If the Worker identifies a source, check access to that source from the Worker, including file mounts and credentials.</dd>
 </dl>
-<figure>${image("ops-health", "English Health Checks tab listing the Transfer demo model, two available data sources, and two healthy Workers")}<figcaption>Expand the model’s summary to see the individual source and Worker results.</figcaption></figure>
+<figure>${image("ops-health", "English Health Checks tab listing the Transfer demo model, two available data sources, and two healthy Workers")}<figcaption>The screenshots on this page show v1.1.1. Expand the model’s summary to see the individual source and Worker results.</figcaption></figure>
 <p>For an offline node, see <a href="../troubleshoot/#worker">Troubleshoot a Worker</a>.</p>`],
       ["telemetry", "Configure logs and OpenTelemetry", ({ image, ref }) => `
 <ol>
@@ -98,7 +98,7 @@ ${code("Shell", installMonitor)}`],
   <li>Use <strong>Refresh backup status</strong> to check <strong>Scheduled backup</strong> and <strong>Offsite copy verification</strong>. Compare the latest attempt, last success after failures, and checkpoint time. If you use a separate status directory, point <code>GRAPHLAKE_BACKUP_STATUS_DIR</code> at it and grant the service read access.</li>
 </ol>
 <p>Control archives contain credentials such as password hashes. Keep the archive and its related files in private storage and verify the offsite replica. Keep the external data for the same checkpoint as described below.</p>
-<figure>${image("ops-backups", "English Backup and Recovery tab showing manual backup requirements, scheduled backup, offsite verification, and recovery controls")}<figcaption>The screenshot shows the standalone console. On a failover Coordinator with a backup directory configured, the same panel offers <strong>Back up now</strong>.</figcaption></figure>`],
+<figure>${image("ops-backups", "English Backup and Recovery tab showing manual backup requirements, scheduled backup, offsite verification, and recovery controls")}<figcaption>Shown in v1.1.1. The screenshot shows the standalone console. On a failover Coordinator with a backup directory configured, the same panel offers <strong>Back up now</strong>.</figcaption></figure>`],
       ["standalone", "Back up a standalone deployment", ({ link }) => `
 <p>Stop the service and copy the complete catalog with private permissions, including hidden revision archives, authentication files, and local tables. Back up referenced source files, databases, and service configuration separately. For restoration, stop the destination service, restore the catalog, permissions, and matching source data, then start it. Check readiness, the intended published revision, and a known-result query using the ${link("monitoring", "monitoring guide")}.</p>`],
       ["backup", "1. Export control state and verify the replica", ({ code, link }) => `
@@ -120,7 +120,7 @@ ${code("JSON", recoveryManifest)}
   <li>Enter the target's <strong>Recovery token</strong> and select <strong>Read status</strong>. Under <strong>Offsite backups</strong>, choose a <strong>Recovery checkpoint</strong> from the target inbox and select <strong>Check recovery point</strong>. Review the checkpoint time and table and file counts.</li>
   <li>Select <strong>Start restore → Confirm restore</strong> and follow <strong>Restore progress</strong>. The console shows backup verification, file and local-table restore, PostgreSQL restore when applicable, and control-state import. If import stops after writing began, retry with the same checkpoint.</li>
 </ol>
-<figure>${image("ops-restore-target", "English Restore backup dialog showing the target site HTTPS address and the Open target site button")}<figcaption>Open the isolated target site before selecting and checking a recovery point.</figcaption></figure>
+<figure>${image("ops-restore-target", "English Restore backup dialog showing the target site HTTPS address and the Open target site button")}<figcaption>Shown in v1.1.1. Open the isolated target site before selecting and checking a recovery point.</figcaption></figure>
 <p>If a backup or restore phase fails, follow the <a href="../troubleshoot/#backup-restore">backup and recovery troubleshooting steps</a>.</p>`],
       ["cutover", "4. Pass acceptance and reopen traffic", ({ link }) => `
 <ol>

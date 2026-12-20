@@ -11,6 +11,8 @@ const workbenchAlt = "GraphLake 查询工作台，展示 Parquet 示例中的三
 
 export default {
   ui: {
+    filterSources: "按名称或连接器类型筛选", sourceCount: "{count} 个数据源", noSources: "没有匹配的数据源",
+    clearFilter: "清除筛选", openResult: "打开", navigateResults: "选择",
     product: "只读图分析", overview: "产品概览", docs: "文档", language: "English",
     primary: "主导航", start: "入门", guides: "使用指南", integration: "应用接入与权限", operations: "运维",
     breadcrumb: "当前位置", contents: "文档导航", onPage: "本页目录", previous: "上一篇", next: "下一篇",
@@ -23,10 +25,12 @@ export default {
     footer: "资源", release: "发行说明",
   },
   home: {
-    title: '把现有数据表<span>连成一张图</span>',
-    description: "GraphLake 以只读方式连接数据库和湖仓。用 Cypher、SQL 或 Gremlin 跨表查询，在浏览器里追踪资金流向、服务依赖和数据血缘。",
-    cta: "构建第一个图", install: "安装 GraphLake",
-    workbenchAlt,
+    title: '让分散的数据<span>连成一张图</span>',
+    description: "直接连接数据库和湖仓，用 Cypher、SQL 或 Gremlin 追踪跨系统的资金流向、服务依赖和数据血缘。数据保留在原处。",
+    cta: "构建第一张图", install: "安装到 Linux",
+    selectTransfer: "选一行，查看对应的转账路径",
+    transferSample: "转账示例",
+    paid: "向 {to} 转账",
     connectors: "全部数据源",
     workflow: "从数据表到图查询",
     steps: [
@@ -54,7 +58,7 @@ export default {
       sections: [
         ["download", "1. 下载并校验", ({ code, releasePage }) => `
 <p>准备具备 <code>sudo</code> 权限、glibc 2.36 或更高版本的主机。<a href="${releasePage}">${release} 发行包</a>包含命令行工具、管理服务、已构建的工作台和 systemd 配置。运行 <code>uname -m</code> 确认架构，下载对应的压缩包和校验文件。</p>
-<p>v1.1.9 将查询期限应用于结果流消费，图探索续页校验 Delta 快照身份。已提交清单保留表结构时，托管副本可在旧 Parquet 文件缺失的情况下从源表全量重建。</p>
+<p>GraphLake ${release} 支持在列表和卡片之间切换模型目录视图，在画布旁搜索模型结构，也可以直接运行根据已发布模型生成的样例查询。顶部导航可切换模型目录和管理页面。本指南中的部分截图保留了早期版本的布局。</p>
 ${packagesList("SHA-256 校验文件")}
 <p>也可以在下载目录执行以下命令。校验输出 <code>OK</code> 后，在同一个终端会话继续安装。</p>
 ${code("Shell", download)}`],
@@ -86,11 +90,11 @@ ${code("Shell", runDemo)}
         ["workbench", "3. 打开工作台", ({ code }) => `
 <p>构建网页、设置本地 <code>admin</code> 密码并启动服务。服务启动时会加载 catalog 中有效的模型。</p>
 ${code("Shell", workbench)}
-<p>访问 <a href="http://127.0.0.1:7337/">http://127.0.0.1:7337</a>，使用 <code>admin</code> 登录。在<strong>图模型</strong>（Graph Models）中打开 <code>graph</code>，进入<strong>查询</strong>（Query）。</p>`],
+<p>访问 <a href="http://127.0.0.1:7337/">http://127.0.0.1:7337</a>，使用 <code>admin</code> 登录。从顶部导航进入<strong>图模型</strong>（Graph Models），按 <code>/</code> 搜索 <code>graph</code>，点击已发布模型旁的<strong>查询</strong>（Query）。</p>`],
         ["explore", "4. 探索转账关系", ({ code, image, link }) => `
 <p>选择 Cypher 并执行下方查询，切换到<strong>图</strong>（Graph）结果页签。选中节点或边即可查看属性。</p>
 ${code("Cypher", graphQuery)}
-<figure>${image("workbench", workbenchAlt)}<figcaption>在 GraphLake 工作台中查看转账图。</figcaption></figure>
+<figure>${image("workbench", workbenchAlt)}<figcaption>v1.1.9 工作台中的 Parquet 转账关系图。</figcaption></figure>
 <p>要查询自己的数据，可以继续${link("sources", "连接数据源")}并${link("model", "发布图模型")}。</p>`],
       ],
     },
@@ -104,20 +108,20 @@ ${code("Cypher", graphQuery)}
         ["configure", "在工作台添加数据源", ({ image }) => `
 <p>使用管理员账号登录。要跟着截图操作，先<a href="#sqlite-demo">准备 SQLite 样例</a>，再添加连接。</p>
 <ol>
-  <li>在<strong>模型目录</strong>打开要配置的模型，进入该模型工作区的<strong>数据源</strong>（Data Sources）。点击<strong>添加数据源</strong>，搜索连接器，再点其卡片上的<strong>配置</strong>。模型目录为空时，可直接<strong>选择连接器</strong>，以该连接建立模型草稿。模型尚未保存时，从建模指引中的<strong>添加数据源</strong>进入。</li>
+  <li>在<strong>图模型</strong>中打开已保存的模型，选择<strong>数据源 → 添加数据源</strong>。按类别筛选或搜索数据库、文件格式，点击对应的连接器。目录为空时，可从<strong>连接数据源</strong>开始。新建空白模型后，在建模指引中点击<strong>添加数据源</strong>。</li>
   <li>填写模型内唯一且不含点号的数据源名称，再填写连接设置或将文件路径映射到表名。使用 SQLite 样例时，数据源名称填 <code>ledger</code>，<strong>数据库文件路径</strong>填 <code>ledger.db</code>。</li>
-  <li>点击<strong>添加到草稿</strong>（Add to draft），再点击<strong>保存草稿</strong>。添加后若打开了配置面板，也可在面板内保存。要编辑已有连接，在数据源卡片点击<strong>配置</strong>。</li>
+  <li>点击<strong>添加到草稿</strong>（Add to draft）。新模型至少要映射一个节点，填好来源表和业务键后才能<strong>保存草稿</strong>。修改已有连接时，在数据源所在行点击<strong>配置</strong>，修改后保存草稿。模型发布后，查询才会使用新配置。</li>
 </ol>
 <p>为 GraphLake 分配只读凭据，凭据字段填写服务端已配置的环境变量名。文件路径由 GraphLake 服务端解析。CSV 和 JSON Lines 需显式声明列类型，Parquet 文件自带结构。</p>
-<p>已配置的数据源显示对应的节点和边类型。按来源、连接器或映射类型搜索，点击类型可直接打开画布中的对应映射。返回数据源页时保留搜索词。</p>
-<figure>${image("source-add", "英文 SQLite 连接配置显示 ledger、ledger.db 和 Add to draft 按钮")}<figcaption>连接器配置完成后，点击 <strong>Add to draft</strong> 添加到模型草稿。</figcaption></figure>`],
+<p>可按数据源名称、连接器、节点标签或边类型搜索。每行先显示最多三个映射类型，可展开其余类型。点击类型名称可在画布中打开对应映射，返回<strong>数据源</strong>时保留搜索词。</p>
+<figure>${image("source-add", "英文 SQLite 连接配置显示 ledger、ledger.db 和 Add to draft 按钮")}<figcaption>本页截图来自旧版控制台。连接器配置完成后，点击 <strong>Add to draft</strong> 添加到模型草稿。</figcaption></figure>`],
         ["sqlite-demo", "准备 SQLite 样例", ({ code }) => `
 <p>在 GraphLake 主机上，将 <code>catalog_dir</code> 设为练习环境启动时 <code>--catalog-dir</code> 指定的目录，并确认目录中还没有 <code>ledger.db</code>。安装 <code>sqlite3</code> 后执行下方命令，确保 GraphLake 服务账号有文件读取权限。</p>
 ${code("Shell", syncDemoSetup)}
 <p>样例用 <code>id</code> 区分记录，用 <code>updated_seq</code> 跟踪变更。将 SQLite 数据源添加为 <code>ledger</code> 后，在同步教程中选择 <code>ledger.accounts</code>。</p>`],
         ["browse", "浏览表和字段", ({ image }) => `
 <ol>
-  <li>在数据源卡片上点击<strong>浏览表与字段</strong>（Browse tables and columns）。若连接器显示模式或命名空间选择器，先选择相应的范围，例如 PostgreSQL 的 <code>public</code>。</li>
+  <li>在数据源所在行点击<strong>浏览表与字段</strong>（Browse tables and columns）。若连接器显示模式或命名空间选择器，先选择相应的范围，例如 PostgreSQL 的 <code>public</code>。</li>
   <li>选择<strong>来源表</strong>，在预览中核对<strong>字段</strong>、<strong>类型</strong>和<strong>可为空</strong>。本例中 <code>id</code> 和 <code>updated_seq</code> 都是不可为空的 <code>Int64</code> 字段。</li>
   <li>列表里找不到已知表时，展开<strong>手动查找</strong>，按连接器的命名格式填入<strong>完整表名</strong>，点击<strong>读取字段</strong>。从节点映射、边映射或本地表表单打开浏览器时，可以点击<strong>使用此表</strong>带回所选表。</li>
 </ol>
@@ -130,7 +134,7 @@ ${code("Shell", syncDemoSetup)}
   <li>在<strong>数据源</strong>中添加 PostgreSQL，填写 DSN 对应的环境变量名。下方是等效的 catalog 配置。</li>
 </ol>
 ${code("YAML", postgresSource)}
-<p>浏览 <code>ledger.public.accounts</code> 一类的表，确认键字段和端点列的类型。保存草稿，再${link("model", "映射表并校验模型")}。</p>`],
+<p>浏览 <code>ledger.public.accounts</code> 一类的表，确认键字段和端点列的类型。接着${link("model", "映射来源表")}，保存草稿并校验模型。</p>`],
         ["next", "确定实体和关系表", ({ link }) => `
 <p>找出能稳定标识每种实体的键，以及将实体相连的列，再${link("model", "建立图模型")}。若查询可以接受定时刷新，也可以先把选定列加载为${link("local-tables", "本地 Parquet 副本")}。</p>`],
       ],
@@ -140,12 +144,13 @@ ${code("YAML", postgresSource)}
       description: "在控制台从两个文件建立账户转账图，在画布上配置节点和有向边，发布后用查询核对结果。",
       sections: [
         ["ui-start", "1. 新建图模型", ({ asset, link }) => `
-<p>本教程使用管理员账号登录已启动的 GraphLake 控制台。从<strong>模型目录</strong>打开模型后，可在该模型工作区切换<strong>图模型</strong>、<strong>数据源</strong>和<strong>查询</strong>。本指南截图展示较早的控制台布局，请以文字说明的当前按钮名称为准。能否编辑和发布由${link("access", "模型权限")}决定。尚未启动服务时，参见${link("install", "安装指南")}。</p>
+<p>按${link("install", "安装指南")}启动控制台，以管理员身份登录并打开<strong>图模型</strong>。保存模型后，页头按${link("access", "模型权限")}显示<strong>图模型</strong>、<strong>数据源</strong>和<strong>查询</strong>入口。</p>
+<p>目录为空时，可先在浏览器中切换示例订单，无需创建模型。选择 <code>O101</code> 查看 Alice 下单、Bob 代付的关系，切换到 <code>O102</code> 查看缺少付款记录时的结果。点击<strong>探索订单示例 → 查看来源记录</strong>，即可核对原始行。使用自己的数据时，可直接<strong>连接数据源</strong>或<strong>导入 YAML</strong>。</p>
 <ol>
   <li>下载 ${asset("examples/transfer/accounts.csv", "accounts.csv")} 和 ${asset("examples/transfer/transfers.jsonl", "transfers.jsonl")}，放到服务启动参数 <code>--catalog-dir</code> 指定的目录。需要独立的练习环境时，可以使用${link("first-model", "第一个图模型教程")}中的样例目录，其中已有这两个文件。</li>
-  <li>在<strong>模型目录</strong>中选择<strong>新建模型</strong>（首次使用时选择<strong>新建空白模型</strong>），<strong>名称</strong>填写 <code>Transfer demo</code>，<strong>模型标识</strong>填写 <code>transfer-demo</code>，点击<strong>继续</strong>。API 和客户端可通过模型标识访问该模型。</li>
+  <li>在<strong>图模型</strong>中选择<strong>新建模型</strong>（首次使用时选择<strong>新建空白模型</strong>），<strong>名称</strong>填写 <code>Transfer demo</code>，<strong>模型标识</strong>填写 <code>transfer-demo</code>，点击<strong>继续</strong>。API 和客户端可通过模型标识访问该模型。</li>
 </ol>
-<p>首次进入时，可先点击<strong>探索订单示例</strong>，查看下单人、付款人及来源记录，无需创建模型。也可直接<strong>连接数据源</strong>建立草稿，或者导入已有 YAML。</p>`],
+<p>建模指引分四步引导首次发布。点击步骤编号可查看完整流程，按当前提示可返回尚未完成的映射。</p>`],
         ["ui-sources", "2. 接入两个样例文件", () => `
 <p>在建模指引中选择<strong>添加数据源</strong>。添加第二个来源时，从建模工具栏打开<strong>更多工具 → 添加数据源</strong>。模型保存后，可通过<strong>数据源</strong>入口管理连接。</p>
 <dl class="plain-list">
@@ -166,12 +171,13 @@ ${code("YAML", postgresSource)}
   <li>在<strong>端点映射</strong>中，<strong>起点</strong>填写 <code>src</code>，<strong>终点</strong>填写 <code>dst</code>。两处箭头右侧的 <code>id</code> 表示匹配 <code>Account</code> 的业务键列。最后在<strong>属性</strong>中添加 <code>amount</code>。</li>
 </ol>
 <p>画布显示的是节点标签和边类型。回环表示两端都是 <code>Account</code> 标签。每条转账记录的 <code>src</code> 和 <code>dst</code> 值决定它实际连接哪两个账户。</p>
-<figure>${image("model-editor", "英文版 GraphLake 建模画布选中了 Transfer 边，src 和 dst 两个端点字段均映射到 Account.id")}<figcaption>点击画布上的节点或边即可再次打开映射详情，也可以从工具栏的<strong>节点</strong>和<strong>边</strong>列表定位目标。</figcaption></figure>
+<figure>${image("model-editor", "英文版 GraphLake 建模画布选中了 Transfer 边，src 和 dst 两个端点字段均映射到 Account.id")}<figcaption>旧版控制台中的 Transfer 映射。点击画布上的节点或边可重新打开配置详情。</figcaption></figure>
+<p>宽屏下可在<strong>模型结构</strong>中搜索节点标签或边类型。节点下方列出业务键，边下方列出起点和终点标签。点击名称查看映射，点击分组旁的 <strong>+</strong> 添加类型。点击<strong>切换结构面板</strong>可为画布留出更多空间。窄屏下从<strong>浏览模型</strong>打开<strong>节点</strong>或<strong>边</strong>列表。</p>
 <p>模型较大时，可以拖动节点，或选中节点后用方向键移动。通过<strong>布局</strong>和缩放按钮调整视图。这些操作只调整画布上的显示位置和比例。</p>`],
         ["publish", "5. 保存、校验并发布", ({ code, link }) => `
 <ol>
   <li>点击<strong>保存草稿</strong>。在<strong>更多工具</strong>中，<strong>校验结构</strong>检查映射配置，<strong>校验数据</strong>读取源数据，检查业务键重复、边端点找不到对应账户等问题。</li>
-  <li>无需业务校验的模型（包括首次发布）可点击<strong>保存并发布</strong>或<strong>发布草稿</strong>直接提交。配置了业务任务时，点击<strong>预览并发布</strong>，审阅场景结果后确认。服务端仍会校验模型及适用的业务场景。成功后显示生效版本号。按钮不可用时，按建模指引补齐映射，并确认自己的${link("access", "发布权限")}。</li>
+  <li>本例首次发布时，在建模指引中点击<strong>发布模型</strong>。后续修改可选择<strong>保存并发布</strong>或<strong>发布草稿</strong>。需要业务校验时，选择<strong>预览并发布</strong>，审阅场景结果后确认。成功后模型页头显示生效版本。按钮不可用时，查看建模指引并确认自己的${link("access", "权限")}。</li>
   <li>在 <code>Transfer demo</code> 模型工作区打开<strong>查询</strong>，选择 <strong>Cypher</strong>，粘贴并运行以下查询。</li>
 </ol>
 ${code("Cypher", directTransfers.replace("$account_id", "1"))}
@@ -191,7 +197,8 @@ ${code("YAML", mapping)}
       description: "在控制台运行带参数的查询，切换结果视图，并沿关系逐跳探索。",
       sections: [
         ["run", "选择已发布的模型", ({ code, link }) => `
-<p>在<strong>模型目录</strong>打开已发布模型，再进入该模型工作区的<strong>查询</strong>（Query）。本教程使用${link("model", "画布建模教程")}中的 <code>Transfer demo</code>。也可以在${link("first-model", "第一个图模型教程")}发布的 <code>graph</code> 模型中运行同一条查询。</p>
+<p>在<strong>图模型</strong>中点击已发布模型旁的<strong>查询</strong>，也可以打开模型后进入<strong>查询</strong>标签页。只有查询权限的用户可直接从顶部导航进入<strong>查询</strong>。本教程使用${link("model", "画布建模教程")}中的 <code>Transfer demo</code>，也可以使用${link("first-model", "第一个图模型教程")}发布的 <code>graph</code> 模型。</p>
+<p>首次运行前，<strong>图结构</strong>展示已发布模型的类型。点击<strong>快速试一试</strong>中的<strong>查看 Transfer 关系样例</strong>，即可在当前模型上运行显示的 Cypher。样例最多返回 25 行，切换到<strong>图</strong>查看转账关系。如果编辑器中的语句已改动，运行样例会保留你的语句。</p>
 <p>在<strong>运行查询</strong>旁选择 <strong>Cypher</strong>，将下面的语句粘贴到<strong>查询语句</strong>编辑器。路径 <code>p</code> 用于绘图，转出方、收款方和金额可在表格中核对。SQL 和 Gremlin 的用法见${link("query-recipes", "查询示例")}。</p>
 ${code("Cypher", workbenchPath)}`],
         ["parameters", "设置 Cypher 查询参数", ({ code, image }) => `
@@ -202,7 +209,7 @@ ${code("Cypher", workbenchPath)}`],
 </ol>
 ${code("JSON", '{"account_id":1}')}
 <p>遇到参数错误时，检查输入是否为 JSON 对象，键名是否用双引号包裹并与语句中 <code>$</code> 后的名称一致。参数框在选择 Cypher 后显示。<strong>查询范围</strong>用于图范围过滤条件与快照时间；<strong>高级选项</strong>用于超时、保留完整结果、新鲜度策略与已发布 CSR。<strong>超时（毫秒）</strong>留空时使用服务端默认值。</p>
-<figure>${image("query-parameters", "英文查询工作台将 account_id 设为 1，表格显示 Alice、Bob 和金额 12.25")}<figcaption>旧版控制台截图。当前版本点击编辑器下方的<strong>Cypher 参数</strong>填写 JSON 对象。</figcaption></figure>
+<figure>${image("query-parameters", "英文查询工作台将 account_id 设为 1，表格显示 Alice、Bob 和金额 12.25")}<figcaption>本页截图来自旧版控制台。当前版本点击编辑器下方的<strong>Cypher 参数</strong>填写 JSON 对象。</figcaption></figure>
 <p>其他错误码和复验方法见<a href="../troubleshoot/#query">查询报错排查</a>。</p>`],
         ["views", "切换查询结果视图", () => `
 <p>通过结果区域上方的标签页查看查询结果或已发布的图结构。</p>
@@ -233,7 +240,7 @@ ${code("JSON", '{"account_id":1}')}
       sections: [
         ["load", "创建并加载本地表", ({ link }) => `
 <ol>
-  <li>使用管理员账号${link("sources", "添加外部数据源并保存模型草稿")}。从<strong>数据源 → 本地表与同步</strong>或<strong>图模型 → 本地表</strong>进入管理页。</li>
+  <li>使用管理员账号${link("sources", "添加外部数据源并保存模型草稿")}。在已保存的模型中打开<strong>数据源 → 本地表与同步</strong>。从画布进入时，选择<strong>浏览模型 → 本地表</strong>。</li>
   <li>点击<strong>创建本地表</strong>并填写名称。在<strong>外部源表</strong>中浏览来源，选中表，再点击<strong>使用此表</strong>。</li>
   <li>在<strong>加载字段与主键</strong>中保留模型所需的业务键、边端点和属性。跟练 SQLite 样例时，本地表名填 <code>accounts_local</code>，选择 <code>ledger.accounts</code>，保留 <code>id</code>、<code>name</code> 和 <code>updated_seq</code>。</li>
   <li>按下一节设置更新方式。保留<strong>创建后立即加载</strong>的勾选，再点击<strong>创建本地表</strong>，首次加载会在后台执行。也可以稍后在表卡片上点击<strong>加载副本</strong>。</li>
@@ -247,10 +254,10 @@ ${code("JSON", '{"account_id":1}')}
 <p>首次加载会读取全表，即使选择了增量更新。后续增量会重读已提交的水位边界，再按主键合并。主键须稳定、唯一且非空。每次插入或更新都要推进水位。源表物理删除和重读窗口外的变更需要全量对账。</p>
 <p>创建增量表时，可以按增量字段的单位设置<strong>重读窗口</strong>，让任务重新读取更早的记录。来源用非空布尔列或整数列记录删除时，可选择<strong>软删除字段</strong>，让增量刷新移除标记为已删除的主键。</p>
 <p>已创建的表可以通过<strong>刷新配置 → 保存配置</strong>调整下一次任务使用的方式、间隔或超时。只有创建时配置了主键和增量字段的表才提供增量模式。更换来源、加载字段、主键或增量字段时应新建本地表。临时执行一次全量可选择<strong>更多操作 → 从源表全量加载</strong>。<strong>立即同步</strong>使用当前配置的刷新方式。</p>
-<figure>${image("local-sync-settings", "英文创建本地表界面显示 id 被选为主键，增量水位为 updated_seq")}<figcaption>左侧勾选要加载的列，右侧为 <code>id</code> 勾选主键。</figcaption></figure>`],
+<figure>${image("local-sync-settings", "英文创建本地表界面显示 id 被选为主键，增量水位为 updated_seq")}<figcaption>本页截图来自旧版控制台。左侧勾选要加载的列，右侧为 <code>id</code> 勾选主键。</figcaption></figure>`],
         ["status", "查看同步状态与加载历史", ({ code, image }) => `
 <p>进入当前模型的<strong>本地表与同步</strong>，按表名或来源找到表。卡片显示最新任务状态、最近成功行数、刷新策略、下次刷新时间和最近全量对账时间。顶部的<strong>副本已就绪</strong>统计已有可用快照的表。</p>
-<figure>${image("local-tables", "v1.1.9 英文本地表面板显示 transfers_local 的 4 行已提交记录及定时刷新计划")}<figcaption>在表卡片上查看当次状态和下次运行时间，也可以打开刷新配置与加载历史。</figcaption></figure>
+<figure>${image("local-tables", "v1.1.9 英文本地表面板显示 transfers_local 的 4 行已提交记录及定时刷新计划")}<figcaption>图为 v1.1.9 的同步面板。在表卡片上查看当次状态和下次运行时间，也可以打开刷新配置与加载历史。</figcaption></figure>
 <p>点击表卡片上的<strong>加载历史</strong>（Load history），查看最近 20 次任务的刷新方式、触发来源、状态、耗时和行数。<strong>本次读取</strong>可能包含重读的水位边界行，<strong>提交后总计</strong>是副本合并后的行数。任务失败时，在表卡片或历史中查看报错，再按<a href="../troubleshoot/#sync">同步故障排查</a>处理。</p>
 <details class="example-details"><summary>用 SQLite 样例试一次增量更新</summary>
 <p>首次加载显示三行后，在样例数据库上执行以下命令。对 <code>accounts_local</code> 点击<strong>立即同步</strong>，再打开<strong>加载历史</strong>。重读窗口为默认值零时，本次读取两行（水位 <code>3</code> 和 <code>4</code>），提交后副本共有三行。</p>
@@ -281,10 +288,10 @@ ${code("YAML", "managed_local_tables: true\nlocal_snapshot_retention_seconds: 86
   <dt><code>/mcp/query</code></dt><dd>列出可见模型，获取已发布的结构，执行有界的只读查询。</dd>
   <dt><code>/mcp/modeling</code></dt><dd>读取、校验、创建和保存获准的草稿。创建草稿需要现有模板模型和预授权目标标识上的建模权限。</dd>
 </dl>
-<figure>${image("mcp-settings", "英文 MCP Services 页面分别开启查询与建模服务，发布开关未勾选")}<figcaption>按客户端需要分别开启查询、建模服务。</figcaption></figure>`],
+<figure>${image("mcp-settings", "英文 MCP Services 页面分别开启查询与建模服务，发布开关未勾选")}<figcaption>本页截图来自旧版控制台。按客户端需要分别开启查询、建模服务。</figcaption></figure>`],
         ["token", "生成个人令牌", ({ image }) => `
 <ol>
-  <li>使用 AI 客户端要代表的成员账号登录，打开侧栏<strong>AI</strong>，在<strong>我的权限</strong>核对模型范围。</li>
+  <li>使用 AI 客户端要代表的成员账号登录，从顶部导航进入<strong>AI</strong>，在<strong>我的权限</strong>核对模型范围。</li>
   <li>在<strong>个人令牌</strong>区域点击<strong>生成个人令牌</strong>，再点击<strong>复制令牌</strong>。令牌明文在签发时显示，离开或刷新页面前将它保存到客户端的凭据设置。</li>
 </ol>
 <p>每位用户有一个有效的个人令牌，有效期为 90 天。通过<strong>管理令牌</strong>可以重新生成或撤销令牌，重新生成后旧令牌失效。对于只允许 MCP 接入的成员，管理员可在<strong>权限管理 → 成员</strong>中勾选<strong>签发 MCP 令牌</strong>，再保存成员。</p>

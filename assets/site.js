@@ -38,8 +38,9 @@ if (outlineLinks.length) {
     frame = undefined;
     if (!outlineLinks[0].getClientRects().length) return;
     const top = header.getBoundingClientRect().bottom + 32;
-    const index = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1
-      ? sections.length - 1 : Math.max(0, sections.findLastIndex(section => section.getBoundingClientRect().top <= top));
+    const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+    const index = Math.max(0, sections.findLastIndex(section => section.getClientRects().length &&
+      (atEnd || section.getBoundingClientRect().top <= top)));
     const next = outlineLinks[index];
     if (next === active) return;
     active?.removeAttribute("aria-current");
@@ -52,7 +53,63 @@ if (outlineLinks.length) {
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", schedule);
   window.addEventListener("load", schedule);
+  document.querySelector(".catalog-search input")?.addEventListener("input", schedule);
   schedule();
+}
+
+const catalogSearch = document.querySelector(".catalog-search");
+if (catalogSearch) {
+  const input = catalogSearch.querySelector("input");
+  const count = catalogSearch.querySelector("[role=status]");
+  const clear = catalogSearch.querySelector("button");
+  const groups = Array.from(document.querySelectorAll(".datasource-grid"), grid => {
+    const section = grid.closest("section");
+    const id = section.querySelector("h2").id;
+    return {
+      section,
+      links: document.querySelectorAll(`.outline a[href="#${id}"], .inline-outline a[href="#${id}"]`),
+      sources: Array.from(grid.children, item => ({
+        item, text: [item.querySelector("h3").textContent, item.querySelector("code").textContent, item.id.slice(7)].join(" ").toLocaleLowerCase(),
+      })),
+    };
+  });
+
+  function filterSources() {
+    const query = input.value.trim().toLocaleLowerCase();
+    let total = 0;
+    for (const { section, links, sources } of groups) {
+      let matches = 0;
+      for (const { item, text } of sources) {
+        item.hidden = !text.includes(query);
+        if (!item.hidden) matches++;
+      }
+      section.hidden = !matches;
+      for (const link of links) link.parentElement.hidden = !matches;
+      total += matches;
+    }
+    count.textContent = total ? count.dataset.count.replace("{count}", total) : count.dataset.empty;
+    clear.hidden = !query;
+  }
+
+  function resetSources() {
+    input.value = "";
+    input.dispatchEvent(new Event("input"));
+  }
+  input.addEventListener("input", filterSources);
+  clear.addEventListener("click", () => {
+    resetSources();
+    input.focus();
+  });
+  // A result in the global docs search can point into a filtered-out category.
+  window.addEventListener("hashchange", () => {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target?.closest("[hidden]")) {
+      resetSources();
+      target.scrollIntoView();
+    }
+  });
+  catalogSearch.hidden = false;
+  filterSources();
 }
 
 if (navigator.clipboard) {

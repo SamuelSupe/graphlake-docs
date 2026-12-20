@@ -142,10 +142,10 @@ ${code("Gremlin", twoHopTraversal)}
 <ol>
   <li>Sign in as an administrator. In <strong>Access Control → Members</strong>, choose <strong>New member</strong> for a new user or <strong>Edit</strong> for an existing one. Select <strong>User account</strong>, enter the username and initial password for a new user, and set <strong>Allow console sign-in</strong> and <strong>Allow MCP access</strong> for the entry points they need. Select <strong>Save member</strong>.</li>
   <li>Switch to <strong>Roles → New role</strong>, or edit an existing role. Give the role a name and tick the user under <strong>Role members</strong>.</li>
-  <li>Under <strong>Permissions by model</strong>, find the target model by its ID and tick the actions the user needs. In the screenshot the member <code>demo-analyst</code> gets <strong>Query</strong> and <strong>Modeling</strong> on <code>transfer-demo</code>. Select <strong>Save role</strong>.</li>
+  <li>Under <strong>Permissions by model</strong>, find the target model by its ID and tick the actions the user needs. In the example, the <code>transfer-analyst</code> role gives <code>demo-analyst</code> <strong>Query</strong> and <strong>Modeling</strong> on <code>transfer-demo</code>. Select <strong>Save role</strong>.</li>
   <li>Check the model and member in the roles list. Then sign in as the member and run a small query in ${link("query", "Query")}. With MCP enabled, open <strong>AI → My permissions</strong> and compare the listed models and capabilities with the saved role. After a role change, affected console users need to sign in again.</li>
 </ol>
-<figure>${image("access-model-role", "English New role dialog showing demo-analyst assigned Query and Modeling on the transfer-demo model")}<figcaption>Shown in an earlier console. Assign the member and the permissions on the intended model in the same role.</figcaption></figure>`],
+<figure>${image("access-model-role", "Edit role for transfer-analyst with demo-analyst selected and Query and Modeling enabled on transfer-demo")}<figcaption>The <code>transfer-analyst</code> role lets <code>demo-analyst</code> query the model and edit its draft. Publishing remains disabled.</figcaption></figure>`],
       ["actions", "Choose model actions", ({ link }) => `
 <dl class="plain-list">
   <dt>Query and Export</dt><dd>Query allows schema inspection, read-only queries, and graph exploration. Full Arrow export requires both Query and Export on the same model.</dd>

@@ -55,12 +55,12 @@ ${code("Shell · 旧主", handoffCoordinator)}
 <p>在记录基线的终端执行以下命令。它核对 <code>/healthz</code> 的精确构建字符串、<code>/readyz</code> 的就绪状态，再比较查询输出中的结果和发布版本。检查其他版本或回滚时，将 <code>expected_build</code> 改为对应值，例如 <code>health-before.json</code> 中记录的旧构建。</p>
 ${code("Shell", upgradeVerify)}
 <ol>
-  <li>登录英文控制台，打开<strong>运行配置 → 健康检查 → 模型健康</strong>，点击 <strong>Check</strong> 后展开结果。核对相同发布版本的来源及预期 Worker 数。</li>
-  <li>在<strong>查询（Query）</strong>的 <strong>Table</strong> 核对已知结果，展开 <strong>Execution details</strong> 查看模型版本与来源。已为应用开启 Bolt 或 Gremlin 时，重连并运行${link("clients", "对应客户端示例")}。</li>
+  <li>登录控制台，打开<strong>运行配置 → 健康检查 → 模型健康</strong>，点击<strong>检查</strong>后展开结果。核对同一发布版本的来源和预期 Worker 数。</li>
+  <li>在<strong>查询</strong>工作台的<strong>表格</strong>中核对已知结果，展开<strong>执行详情</strong>查看模型版本与来源。已为应用开启 Bolt 或 Gremlin 时，重连并运行${link("clients", "对应客户端示例")}。</li>
   <li>检查异常请求、适用的本地表及 CSR 新鲜度和备份任务。全部通过后再恢复业务流量和定时任务。</li>
 </ol>
-<figure>${image("upgrade-model-health", "英文 GraphLake v1.1.2 Health Checks 显示两个来源和两个 Worker 均正常")}<figcaption>以下两幅截图来自 v1.1.2 控制台。升级后重新运行模型健康检查，展开每个来源和 Worker 的结果。</figcaption></figure>
-<figure>${image("upgrade-query-result", "英文 GraphLake v1.1.2 Query 工作台显示 Alice 和执行详情中的模型版本")}<figcaption>结合健康接口、已知结果及发布版本验收。</figcaption></figure>`],
+<figure>${image("upgrade-model-health", "升级后检查 text-files，两个数据源均可用，两个 Worker 均正常")}<figcaption>升级后重新检查模型健康，对照升级前的记录核对数据源和 Worker 数量。</figcaption></figure>
+<figure>${image("upgrade-query-result", "升级验收查询返回样例账户 Alice")}<figcaption>确认查询仍返回 <code>Alice</code>，再将<strong>执行详情</strong>中的模型版本与升级前的记录对照。</figcaption></figure>`],
     ["rollback", "升级失败时回滚", ({ code, link }) => `
 <p>构建、就绪、来源、权限或已知查询验收失败时，保持业务入口隔离。保留失败节点日志和升级后的状态。恢复检查点前记录此后发生的写入，便于恢复后对账或重放。</p>
 <p><strong>单机。</strong>下面恢复旧二进制及停机前备份的 catalog。命令会校验备份，在同一文件系统解包，并保留被替换的目录。如果变更过单元文件或环境配置，激活前先校验 <code>node-config.tar.sha256</code>，恢复对应配置文件。外部数据有变更时按同一检查点恢复。</p>

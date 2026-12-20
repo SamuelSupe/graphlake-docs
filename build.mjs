@@ -6,12 +6,6 @@ import { landingPage } from "./home.mjs";
 import en from "./en.mjs";
 import zh from "./zh.mjs";
 
-const versioned = {};
-for (const file of ["site.js", "site.css", "home.css", "guide.css", "network.mjs", "theme-tokens.css"]) {
-  const data = await readFile(new URL(`./assets/${file}`, import.meta.url));
-  versioned[file] = `${file}?v=${createHash("sha256").update(data).digest("hex").slice(0, 10)}`;
-}
-
 const locales = { en, "zh-CN": zh };
 const groups = [
   ["start", ["docs", "install", "first-model", "quickstart", "concepts"]],
@@ -20,36 +14,47 @@ const groups = [
   ["operations", ["deploy", "cluster", "upgrade", "monitoring", "recovery", "troubleshoot"]],
 ];
 const pages = ["", ...groups.flatMap(([, slugs]) => slugs)];
-const screenshotHeights = {
-  workbench: 720,
-  "local-tables": 720,
-  "source-add": 861,
-  "source-browser": 805,
-  "local-sync-settings": 805,
-  "local-sync-history": 805,
-  "model-editor": 921,
-  "query-parameters": 1130,
-  "query-neighbors": 1189,
-  "csr-model-health": 805,
-  "csr-shortest-result": 1050,
-  "access-model-role": 861,
-  "clients-published-model": 805,
-  "clients-service-account": 805,
-  "mcp-settings": 861,
-  "mcp-client-setup": 1077,
-  "mcp-verify": 1713,
-  "upgrade-model-health": 805,
-  "upgrade-query-result": 1000,
-  "ops-health": 805,
-  "ops-telemetry": 805,
-  "ops-backups": 805,
-  "ops-restore-target": 805,
-  "trouble-source": 805,
-  "trouble-sync": 860,
-  "trouble-query": 860,
-  "trouble-worker": 805,
-  "trouble-recovery": 805,
+// Captured width, English height, and Chinese height when the text wraps differently.
+const screenshotSizes = {
+  "access-model-role": [740, 805],
+  "clients-published-model": [1512, 472],
+  "clients-service-account": [1512, 514],
+  "csr-model-health": [1512, 710],
+  "csr-shortest-result": [1512, 805],
+  "local-sync-history": [740, 805],
+  "local-sync-settings": [740, 805],
+  "local-tables": [1512, 805],
+  "mcp-client-setup": [1512, 1088, 1068],
+  "mcp-settings": [1512, 708],
+  "mcp-verify": [1512, 1907, 1887],
+  "model-editor": [1512, 805],
+  "ops-backups": [1512, 553],
+  "ops-health": [1512, 568],
+  "ops-restore-target": [700, 425],
+  "ops-telemetry": [1512, 805],
+  "query-neighbors": [1512, 805],
+  "query-parameters": [1512, 805],
+  "source-add": [740, 805],
+  "source-browser": [1512, 805],
+  "trouble-query": [1512, 1010],
+  "trouble-recovery": [932, 312],
+  "trouble-source": [1512, 805, 705],
+  "trouble-sync": [740, 805],
+  "trouble-worker": [1512, 705],
+  "upgrade-model-health": [1512, 658],
+  "upgrade-query-result": [1512, 805],
+  "workbench": [1512, 805],
 };
+const screenshotFile = (locale, name) => `${locale === "en" ? "" : "zh/"}${name}.jpg`;
+const versioned = {};
+const files = ["site.js", "site.css", "home.css", "guide.css", "network.mjs", "theme-tokens.css"];
+for (const locale of Object.keys(locales)) {
+  for (const name of Object.keys(screenshotSizes)) files.push(screenshotFile(locale, name));
+}
+await Promise.all(files.map(async file => {
+  const data = await readFile(new URL(`./assets/${file}`, import.meta.url));
+  versioned[file] = `${file}?v=${createHash("sha256").update(data).digest("hex").slice(0, 10)}`;
+}));
 const icons = {
   download: '<path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/>',
   github: '<path stroke="none" fill="currentColor" d="M12 1.3a10.92 10.92 0 0 0-3.45 21.28c.55.1.75-.24.75-.53v-2.04c-3.04.66-3.68-1.29-3.68-1.29-.5-1.26-1.21-1.6-1.21-1.6-.99-.68.08-.66.08-.66 1.1.08 1.67 1.13 1.67 1.13.98 1.67 2.56 1.19 3.18.91.1-.71.38-1.19.7-1.46-2.43-.28-4.98-1.22-4.98-5.4 0-1.2.43-2.18 1.13-2.95-.11-.27-.49-1.39.11-2.89 0 0 .92-.3 3 1.12a10.42 10.42 0 0 1 5.47 0c2.08-1.42 3-1.12 3-1.12.6 1.5.22 2.62.11 2.89.7.77 1.13 1.75 1.13 2.95 0 4.2-2.56 5.12-4.99 5.39.39.34.74 1 .74 2.03v3c0 .29.2.64.76.53A10.92 10.92 0 0 0 12 1.3Z"/>',
@@ -132,7 +137,11 @@ function renderPage(locale, slug) {
     </div>
     <pre tabindex="0"><code>${formatCode(language, value)}</code></pre>
   </div>`;
-  const image = (name, alt, eager = false) => `<a class="screenshot" href="${assets}${name}.jpg"><img src="${assets}${name}.jpg" width="${name === "workbench" || name === "local-tables" ? 1280 : 1512}" height="${screenshotHeights[name]}" alt="${escape(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}></a>`;
+  const image = (name, alt, eager = false) => {
+    const [width, enHeight, zhHeight = enHeight] = screenshotSizes[name];
+    const src = assets + versioned[screenshotFile(locale, name)];
+    return `<a class="screenshot" href="${src}"><img src="${src}" width="${width}" height="${locale === "en" ? enHeight : zhHeight}" alt="${escape(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}></a>`;
+  };
   const asset = (path, label) => `<a href="${assets}${path}" download>${label}</a>`;
   const guideLinks = (items) => `<ul class="guide-links">${items.map(([page, label, body]) => `
     <li><a href="${href(page)}">

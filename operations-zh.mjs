@@ -57,7 +57,7 @@ ${code("Shell flags", haFlags)}
   <dt>映射不兼容</dt><dd>根据异常位置核对表、字段、业务键及边端点类型，修正草稿后校验并发布。</dd>
   <dt>Worker 异常 / 无法连接</dt><dd>检查列出的 Worker 进程和私有网络路由。如果该 Worker 列出了不可用来源，从 Worker 所在主机核对读取权限、文件挂载和凭据。</dd>
 </dl>
-<figure>${image("ops-health", "英文 Health Checks 页面显示 Transfer demo 的两个可用来源和两个正常 Worker")}<figcaption>本页截图来自 v1.1.1 控制台。展开模型摘要可查看每个来源和 Worker 的检查结果。</figcaption></figure>
+<figure>${image("ops-health", "模型健康检查显示 text-files 的两个数据源均可用，两个 Worker 均正常")}<figcaption>展开 <code>text-files</code> 的检查结果，逐一核对 <code>people</code>、<code>payments</code> 和各个 Worker 的状态。</figcaption></figure>
 <p>节点离线时，参见<a href="../troubleshoot/#worker">Worker 排查步骤</a>。</p>`],
       ["telemetry", "配置日志和 OpenTelemetry", ({ image, ref }) => `
 <ol>
@@ -68,7 +68,7 @@ ${code("Shell flags", haFlags)}
   <li>点击<strong>保存配置</strong>。如显示待重启，重启刚修改配置的进程，然后重新打开页面核对<strong>当前 OTLP</strong>、<strong>当前本地日志</strong>与生效接收端。其他 Coordinator、Worker 和备份进程使用各自的配置文件。</li>
 </ol>
 <p>运行一条结果已知的查询生成活动，再到<strong>健康检查 → 上报状态</strong>点击<strong>刷新状态</strong>。查看已启用信号的<strong>最近完整接收</strong>时间。失败和拒收从进程启动起累计。计数增加时，检查网络、Collector 的响应与认证，以及 Collector 的下游处理链路。</p>
-<figure>${image("ops-telemetry", "英文 Logging and telemetry 页面已选择 Structured JSON 和 OTLP，上方提示保存后需要重启")}<figcaption>保存后按提示重启进程，再用页面顶部显示的当前值确认配置生效。</figcaption></figure>`],
+<figure>${image("ops-telemetry", "日志与遥测已选择结构化 JSON 并启用 OTLP 上报，配置待重启生效")}<figcaption>保存后按提示重启进程，再核对当前本地日志格式和 OTLP 上报状态。</figcaption></figure>`],
       ["probes", "检查服务和业务入口", ({ code, link }) => `
 <p>前两项探测走客户端使用的正式 HTTPS 地址。在每台 Coordinator 主机上访问独立的回环状态端口，核对当前角色。按${link("cluster", "集群安装指南")}使用 <code>--status-port</code> 启用端口。</p>
 ${code("Shell", serviceChecks)}
@@ -98,7 +98,7 @@ ${code("Shell", installMonitor)}`],
   <li>点击<strong>刷新备份状态</strong>，查看<strong>定时备份</strong>和<strong>异地副本校验</strong>。核对最近尝试、失败时的最近成功时间以及数据检查点。状态文件放在独立目录时，设置 <code>GRAPHLAKE_BACKUP_STATUS_DIR</code> 并为服务用户授权读取。</li>
 </ol>
 <p>控制归档含密码哈希等凭据数据，应将归档和相关文件保存在私有存储中，并校验异地副本。外部源数据按下文说明保存到同一检查点。</p>
-<figure>${image("ops-backups", "英文 Backup and Recovery 页面显示手动备份前提、定时备份、异地副本校验和恢复入口")}<figcaption>图为 v1.1.1 控制台。截图展示单机控制台。在启用故障接管并配置备份目录的 Coordinator 上，同一面板会提供<strong>立即备份</strong>。</figcaption></figure>`],
+<figure>${image("ops-backups", "单机控制台的备份与恢复页面显示手动备份说明、定时备份和异地副本校验状态")}<figcaption>图中为单机服务。启用故障接管并配置备份目录后，Coordinator 的同一面板还会提供<strong>立即备份</strong>。</figcaption></figure>`],
       ["standalone", "备份与还原单机部署", ({ link }) => `
 <p>停止服务后，以私有权限复制完整 catalog，包含隐藏的发布归档、认证文件和本地表。模型引用的外部文件、数据库以及服务配置需要分别备份。还原时先停止目标服务，恢复 catalog、文件权限与匹配的源数据，再启动。在${link("monitoring", "监控指南")}中按步骤核对就绪状态、发布版本和结果已知的查询。</p>`],
       ["backup", "1. 导出控制状态并校验副本", ({ code, link }) => `
@@ -120,7 +120,7 @@ ${code("JSON", recoveryManifest)}
   <li>填写目标站的<strong>恢复令牌</strong>并点击<strong>读取状态</strong>。在<strong>异地备份</strong>中选择<strong>恢复检查点</strong>，点击<strong>检查恢复点</strong>，核对检查点时间、表数和文件数。</li>
   <li>点击<strong>开始恢复 → 确认恢复</strong>，查看<strong>恢复进度</strong>。依次检查备份校验、文件与本地表恢复、适用时的 PostgreSQL 恢复以及控制状态导入。开始写入后若中断，使用同一个恢复点重试。</li>
 </ol>
-<figure>${image("ops-restore-target", "英文 Restore backup 对话框显示目标站 HTTPS 地址和 Open target site 按钮")}<figcaption>图为 v1.1.1 控制台。先打开独立的目标站，再选择并检查恢复点。</figcaption></figure>
+<figure>${image("ops-restore-target", "恢复备份对话框中填写目标站 HTTPS 地址并提供打开目标站按钮")}<figcaption>输入独立恢复站点的 HTTPS 地址，点击<strong>打开目标站</strong>，再选择并检查恢复点。</figcaption></figure>
 <p>备份或恢复报错时，参见<a href="../troubleshoot/#backup-restore">备份与恢复故障排查</a>。</p>`],
       ["cutover", "4. 通过验收后接入流量", ({ link }) => `
 <ol>

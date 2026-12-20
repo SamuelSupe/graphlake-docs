@@ -27,7 +27,7 @@ ${code("Shell", "python3 csr_demo.py status")}
   <dt>控制台健康检查</dt><dd>打开<strong>运行配置 → 健康检查 → 模型健康</strong>，对目标模型点击<strong>检查（Check）</strong>。启用了 CSR 刷新或已有快照时，可在这里查看刷新提示及构建时间。<strong>CSR matches the current local copy</strong> 检查的是本地表副本的新鲜度。外部 CSV、JSON Lines 或数据库变更后，应再核对快照构建时间和记录的来源版本。</dd>
   <dt>查询实际使用的代次</dt><dd>在<strong>查询（Query）</strong>中选 Cypher，打开<strong>高级选项 → 使用已发布 CSR（Use published CSR）</strong>。运行后展开<strong>执行详情（Execution details）</strong>，将 <strong>CSR version</strong> 与当前代次 ID 对照。用<strong>切换至实时来源（Switch to live sources）</strong>恢复实时查询。</dd>
 </dl>
-<figure>${image("csr-model-health", "英文 Health Checks 页面显示模型健康和 CSR 的构建时间")}<figcaption>本页截图来自旧版控制台。模型健康检查会显示已发布 CSR 的新鲜度信息和构建时间。</figcaption></figure>
+<figure>${image("csr-model-health", "模型健康检查结果列出已发布 CSR 快照的构建时间")}<figcaption>使用快照前，将 CSR 构建时间与来源最近一次更新时间对照。</figcaption></figure>
 <p>构建失败时，按尝试时间查 Coordinator 日志，检查来源访问、共享存储和可用内存，修复后重试。参见${link("monitoring", "健康检查与日志")}。</p>`],
     ["route", "运行最短路径", ({ code, image }) => `
 <p>从 Alice（<code>1</code>）到 Carol（<code>3</code>）查找有向路径，限定最多四跳 <code>Transfer</code>。CSR 示例使用节点标签和业务键定位起点及终点。</p>
@@ -35,7 +35,7 @@ ${code("Shell", "python3 csr_demo.py shortest")}
 <p><strong>验证结果</strong> 预期 <code>hops: 2</code>，依次经过账号 <code>1 → 2 → 3</code> 和转账 <code>10、11</code>。这里按跳数求最短。在控制台选择<strong>使用已发布 CSR</strong>后运行下面的 Cypher，也可以切换到实时来源对照。</p>
 ${code("Cypher", shortestPath)}
 <p>在<strong>表格（Table）</strong>核对 <code>[Alice, Bob, Carol]</code> 及 <code>2</code> 跳，在<strong>图（Graph）</strong>中检查两条转账关系。</p>
-<figure>${image("csr-shortest-result", "英文 Query 工作台表格显示 Alice、Bob、Carol、两跳及执行使用的 CSR version")}<figcaption>表格显示路径和跳数，执行详情显示本次查询实际使用的代次。</figcaption></figure>
+<figure>${image("csr-shortest-result", "最短路径查询结果显示从 Alice 经 Bob 到 Carol 共两跳")}<figcaption>在<strong>表格</strong>中核对路径和跳数，打开<strong>执行详情</strong>查看本次查询使用的 CSR 代次。</figcaption></figure>
 <details class="example-details"><summary>用 CLI 按转账金额求路径</summary>
 <p>在样例目录中运行以下命令，预期路径成本为 <code>37.75</code>。<code>shortestPath()</code> 按跳数计算，这条命令使用映射的金额作为边权重。</p>
 ${code("Shell", route)}

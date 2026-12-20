@@ -10,15 +10,15 @@ export default {
 ${code("Shell", downloadSample)}
 ${code("Shell", clientWorkbench)}
 <p>打开 <code>http://127.0.0.1:7347</code>，以 <code>admin</code> 登录，进入<strong>图模型（Graph Models）</strong>。样例的显示名称是 <strong>text-files</strong>，模型 ID 为 <code>graph</code>。连接前确认状态是<strong>已发布（Published）</strong>。如果使用控制台新建的模型，先发布草稿（需要业务场景校验时先预览并确认），再将它的 ID 填入示例。</p>
-<figure>${image("clients-published-model", "英文 Graph Models 列表显示已发布的 text-files，模型 ID 为 graph")}<figcaption>本页截图来自旧版控制台。在显示名称下方读取模型 ID。模型发布后，拥有相应查询权限的客户端即可访问。</figcaption></figure>
+<figure>${image("clients-published-model", "图模型列表中 text-files 已发布，模型标识为 graph")}<figcaption>在客户端配置中填写 <code>text-files</code> 下方的模型标识 <code>graph</code>。连接账号还需拥有该模型的查询权限。</figcaption></figure>
 <p>HTTP 使用控制台监听端口。<code>--driver-model graph</code> 启用 Gremlin 并设置驱动的默认模型。<code>--bolt-port 7687</code> 启用独立的 Bolt 监听端口。已有部署可在启动命令中加上所需参数后重启服务。</p>`],
     ["auth", "创建服务账号并授予查询权限", ({ code, image, link }) => `
 <ol>
   <li>运行 <code>openssl rand -hex 32</code> 生成应用专用令牌，保存到应用的密钥存储。打开<strong>权限管理 → 成员 → 新建成员（New member）</strong>，选择<strong>服务账号（Service account）</strong>。账号名称填 <code>analytics</code>，在<strong>初始令牌（Initial token）</strong>和<strong>确认令牌（Confirm token）</strong>中输入同一令牌。该账号只用于驱动和 API，取消勾选<strong>允许接入 MCP（Allow MCP access）</strong>，再点击<strong>保存成员（Save member）</strong>。</li>
-  <li>打开<strong>角色列表 → 新建角色（New role）</strong>，命名为 <code>analytics-reader</code>。加入成员 <code>svc/analytics</code>，在<strong>按模型授权（Permissions by model）</strong>中为模型 <code>graph</code> 勾选<strong>查询（Query）</strong>并保存。回到<strong>成员（Members）</strong>，确认账号为<strong>启用（Enabled）</strong>，拥有 <strong>Drivers / API</strong> 接入权限，并已分配该角色。</li>
+  <li>打开<strong>角色列表 → 新建角色（New role）</strong>，命名为 <code>analytics-reader</code>。加入成员 <code>svc/analytics</code>，在<strong>按模型授权（Permissions by model）</strong>中为模型 <code>graph</code> 勾选<strong>查询（Query）</strong>并保存。回到<strong>成员（Members）</strong>，确认账号为<strong>启用（Enabled）</strong>，拥有<strong>驱动 / API</strong>接入权限，并已分配该角色。</li>
   <li>另开一个终端执行下面的配置，在不回显的提示中输入同一令牌。三个示例使用同一个服务账号及模型查询权限。如果使用自己的模型，将 <code>GRAPHLAKE_MODEL</code> 改为该模型的 ID，并调整查询和预期结果。</li>
 </ol>
-<figure>${image("clients-service-account", "英文 Access Control 成员列表显示 svc/analytics 已启用，拥有 Drivers / API 接入权限和 analytics-reader 角色")}<figcaption>测试连接前，核对成员列表里的客户端用户名和已分配角色。</figcaption></figure>
+<figure>${image("clients-service-account", "成员列表中的服务账号 svc/analytics 已启用，接入权限为驱动 / API，所属角色为 analytics-reader")}<figcaption>测试连接前，在<strong>成员</strong>中核对用户名、接入权限和所属角色。</figcaption></figure>
 ${code("Shell", clientEnvironment)}
 <p>在服务所在主机或通过 SSH 端口转发使用这些回环地址。生产接入时，把客户端变量分别改成实际的 <code>https://</code> 地址、直连的 <code>bolt+s://</code> 监听地址，以及以 <code>/gremlin</code> 结尾的 <code>wss://</code> 地址。HTTPS 代理应保留 <code>Host</code> 和 <code>Origin</code>、转发 WebSocket 升级请求，并与服务的 <code>--public-url</code> 匹配。参见${link("deploy", "部署与 HTTPS")}和${link("access", "模型权限")}。</p>
 <p>使用 Bolt 或 Gremlin 时，先创建并激活 Python 虚拟环境，再安装相应驱动。HTTP 示例只使用 Python 标准库。</p>

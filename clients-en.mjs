@@ -10,7 +10,7 @@ export default {
 ${code("Shell", downloadSample)}
 ${code("Shell", clientWorkbench)}
 <p>Open <code>http://127.0.0.1:7347</code>, sign in as <code>admin</code>, and check <strong>Graph Models</strong>. The sample is displayed as <strong>text-files</strong> and its model ID is <code>graph</code>. Verify <strong>Published</strong> before connecting. For a new model built in the console, publish the draft (preview and confirm if business validation is required) and use its ID in the examples.</p>
-<figure>${image("clients-published-model", "English Graph Models directory showing text-files with model ID graph and Published status")}<figcaption>The screenshots on this page show an earlier console. Use the model ID under the display name. The example model is visible to clients after publication and a matching query grant.</figcaption></figure>
+<figure>${image("clients-published-model", "Graph Models lists text-files as published with model ID graph")}<figcaption>Use the ID <code>graph</code> shown under <code>text-files</code> in the client configuration. The account also needs query permission on this model.</figcaption></figure>
 <p>HTTP is available on the console listener. <code>--driver-model graph</code> enables Gremlin and sets the default driver model. <code>--bolt-port 7687</code> enables the separate Bolt listener. For an existing install, add the required flags to the service launch command and restart it.</p>`],
     ["auth", "Create a service account and grant Query", ({ code, image, link }) => `
 <ol>
@@ -18,7 +18,7 @@ ${code("Shell", clientWorkbench)}
   <li>Open <strong>Roles → New role</strong> and name it <code>analytics-reader</code>. Add <code>svc/analytics</code> to the role and check <strong>Query</strong> on model <code>graph</code> under <strong>Permissions by model</strong>. Save the role. In <strong>Members</strong>, confirm the account is <strong>Enabled</strong> with <strong>Drivers / API</strong> access and that role assigned.</li>
   <li>In a second terminal, set these values and enter the same token at the hidden prompt. The three examples share the same service account and read permissions. For your own model, set <code>GRAPHLAKE_MODEL</code> to its ID and adapt the query and expected result.</li>
 </ol>
-<figure>${image("clients-service-account", "English Access Control Members tab showing svc/analytics enabled with Drivers / API access and analytics-reader assigned")}<figcaption>Confirm the member’s client username and role before testing the connection.</figcaption></figure>
+<figure>${image("clients-service-account", "Enabled service account svc/analytics with Drivers / API access and the analytics-reader role")}<figcaption>Before connecting, check the username, access method, and assigned role in <strong>Members</strong>.</figcaption></figure>
 ${code("Shell", clientEnvironment)}
 <p>Use these loopback URLs on the service host or over SSH forwarding. In production, set the client variables to your <code>https://</code> origin, direct <code>bolt+s://</code> listener, and <code>wss://</code> URL ending in <code>/gremlin</code>. The HTTPS proxy preserves <code>Host</code> and <code>Origin</code>, forwards WebSocket upgrades, and matches the service’s <code>--public-url</code>. See ${link("deploy", "deployment and HTTPS")} and ${link("access", "model permissions")}.</p>
 <p>If you use Bolt or Gremlin, create and activate a virtual environment before installing the driver. The HTTP example only needs the Python standard library.</p>

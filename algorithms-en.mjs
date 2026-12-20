@@ -27,7 +27,7 @@ ${code("Shell", "python3 csr_demo.py status")}
   <dt>Console health</dt><dd>Open <strong>Runtime Settings → Health Checks → Model health</strong> and select <strong>Check</strong> for the model. When CSR is configured or present, the console can show a refresh message and build time. <strong>CSR matches the current local copy</strong> concerns local-table freshness. For external CSV, JSON Lines, or database sources, compare the build time and recorded source versions after source changes.</dd>
   <dt>Executed query</dt><dd>In <strong>Query</strong>, select Cypher and use <strong>Advanced → Use published CSR</strong>. After running the query, expand <strong>Execution details</strong> and compare <strong>CSR version</strong> with the current generation ID. To run on live data, use <strong>Switch to live sources</strong>.</dd>
 </dl>
-<figure>${image("csr-model-health", "English Health Checks panel showing a healthy model and its CSR build timestamp")}<figcaption>The screenshots on this page show an earlier console. The model health check displays freshness information and the build timestamp for the published CSR.</figcaption></figure>
+<figure>${image("csr-model-health", "Model health check with the build time of the published CSR snapshot")}<figcaption>Check the CSR build time against the most recent source update before using the snapshot.</figcaption></figure>
 <p>If a build fails, inspect the Coordinator log at the attempt time, check source access, shared storage and available memory, then retry. See ${link("monitoring", "health checks and logs")}.</p>`],
     ["route", "Find a shortest path", ({ code, image }) => `
 <p>Find the directed path from Alice (<code>1</code>) to Carol (<code>3</code>), with at most four <code>Transfer</code> hops. The runnable CSR example queries by label and business key.</p>
@@ -35,7 +35,7 @@ ${code("Shell", "python3 csr_demo.py shortest")}
 <p><strong>Verify</strong> Expect <code>hops: 2</code>, account IDs <code>1 → 2 → 3</code>, and transfer IDs <code>10, 11</code>. The search minimizes hops. In the console, select <strong>Use published CSR</strong> to run the Cypher below on the snapshot, or use live sources to compare the result.</p>
 ${code("Cypher", shortestPath)}
 <p>Use <strong>Table</strong> to check <code>[Alice, Bob, Carol]</code> and <code>2</code>. Use <strong>Graph</strong> to inspect the two transfers.</p>
-<figure>${image("csr-shortest-result", "English Query workspace showing Alice, Bob, Carol, two hops and the executed CSR version")}<figcaption>The shortest-path table and Execution details show the route and the generation actually queried.</figcaption></figure>
+<figure>${image("csr-shortest-result", "Shortest path from Alice through Bob to Carol in two hops")}<figcaption>The table gives the route and hop count. Open <strong>Execution details</strong> to check which CSR generation served the query.</figcaption></figure>
 <details class="example-details"><summary>Find a route by transfer amount with the CLI</summary>
 <p>Run this command from the sample directory for a weighted route. The path costs <code>37.75</code>. <code>shortestPath()</code> uses the number of hops, while this command uses the mapped amount.</p>
 ${code("Shell", route)}

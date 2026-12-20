@@ -142,10 +142,10 @@ ${code("Gremlin", twoHopTraversal)}
 <ol>
   <li>用管理员账号登录，在<strong>权限管理 → 成员</strong>点击<strong>新建成员</strong>，或编辑已有成员。新建时选<strong>人工账号</strong>，填写用户名和初始密码。按需要设置<strong>允许登录控制台</strong>和<strong>允许接入 MCP</strong>，点击<strong>保存成员</strong>。</li>
   <li>进入<strong>角色列表 → 新建角色</strong>，或编辑已有角色。填写角色名称，在<strong>加入角色的成员</strong>中勾选目标用户。</li>
-  <li>在<strong>按模型授权</strong>区域按模型标识找到目标，勾选所需操作。截图中的 <code>demo-analyst</code> 获得 <code>transfer-demo</code> 的<strong>查询</strong>和<strong>建模</strong>权限。点击<strong>保存角色</strong>。</li>
+  <li>在<strong>按模型授权</strong>区域按模型标识找到目标，勾选所需操作。本例通过 <code>transfer-analyst</code> 角色授予 <code>demo-analyst</code> 对 <code>transfer-demo</code> 的<strong>查询</strong>和<strong>建模</strong>权限。点击<strong>保存角色</strong>。</li>
   <li>在角色列表核对成员、模型和操作，再用该成员登录，在${link("query", "查询工作台")}运行一条小查询。启用 MCP 后，也可在<strong>AI → 我的权限</strong>核对可访问的模型与能力。角色变更后，受影响的控制台成员需要重新登录。</li>
 </ol>
-<figure>${image("access-model-role", "英文角色配置界面为 demo-analyst 勾选 transfer-demo 的 Query 和 Modeling 权限")}<figcaption>图为旧版控制台。在同一角色内勾选成员和该模型允许的操作。</figcaption></figure>`],
+<figure>${image("access-model-role", "编辑角色 transfer-analyst 时选中成员 demo-analyst，并为 transfer-demo 勾选查询和建模")}<figcaption><code>transfer-analyst</code> 角色允许 <code>demo-analyst</code> 查询模型和编辑草稿，未授予发布权限。</figcaption></figure>`],
       ["actions", "选择模型允许的操作", ({ link }) => `
 <dl class="plain-list">
   <dt>查询和导出</dt><dd>查询权限允许查看结构、查询和探索。完整 Arrow 导出要求同一模型同时具备查询和导出权限。</dd>

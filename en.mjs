@@ -73,10 +73,10 @@ export default {
       title: "Install on Linux",
       description: "Set up a standalone GraphLake service on Debian 12 or a compatible glibc-based Linux host with systemd.",
       sections: [
-        ["download", "1. Download and verify", ({ code, releasePage }) => `
+        ["download", "1. Download and verify", ({ code, link, releasePage }) => `
 <p>Use a host with <code>sudo</code> access and glibc 2.36 or newer. The <a href="${releasePage}">${release} release</a> includes the CLI, the admin service, the built workbench, and systemd assets. Download the archive and checksum matching <code>uname -m</code>.</p>
-<p>In GraphLake ${release}, switch between list and card views, search the model structure beside the canvas, and run sample queries generated from a published graph. Use the top navigation to switch between models and administration.</p>
-${packagesList("SHA-256 checksum")}
+<p>GraphLake ${release} includes <code>runtime.example.yaml</code>. Keep the defaults for a first installation. You can then adjust ${link("runtime", "runtime limits")}, define business tasks in a model, and choose the exact value that marks a local row as deleted.</p>
+${packagesList("SHA-256 checksum", "Source archive")}
 <p>Or use the following commands in a download directory. Continue after the checksum reports <code>OK</code>. Keep the same shell for the installation steps.</p>
 ${code("Shell", download)}`],
         ["install", "2. Install the service", ({ code, link }) => `
@@ -269,12 +269,13 @@ ${code("JSON", '{"account_id":1}')}
 </dl>
 <p>The first load reads the full source table, including when the configured method is incremental. Later incremental loads reread the committed watermark boundary and merge by key. The key must be stable, unique, and non-null. Advance the watermark on every insert or update. Use a full reconciliation for physical deletes and changes outside the lookback window.</p>
 <p>While creating an incremental table, you can set a <strong>Lookback window</strong> in the watermark column’s units to reread earlier rows. If the source records deletions in a non-null boolean or integer column, select it under <strong>Soft-delete column</strong> to remove the matching keys during incremental refresh.</p>
+<p>Leave <strong>Delete value</strong> blank to remove rows marked <code>true</code> or any nonzero integer. If <code>1</code> means active and <code>2</code> means deleted, enter <code>2</code> for <code>deleted_value</code>. Full loads, incremental merges, and reconciliations then remove only rows marked <code>2</code> from the local copy. The source stays unchanged.</p>
 <p>On an existing table, <strong>Refresh settings → Save settings</strong> changes the method, intervals, or timeout for the next run. A table needs a key and watermark set at creation to offer incremental mode. Create a new table to change the source, selected columns, key, or watermark. To run a one-off full load, select <strong>More actions → Run full load</strong>. <strong>Sync now</strong> uses the configured refresh method.</p>
 <figure>${image("local-sync-settings", "Create local table form with id as the primary key and updated_seq as the watermark")}<figcaption>Keep the three source columns. Select <code>id</code> as the <strong>Primary key</strong> and <code>updated_seq</code> as the <strong>Watermark column</strong>.</figcaption></figure>`],
         ["status", "Check sync status and load history", ({ code, image }) => `
 <p>Open <strong>Local tables and sync</strong> for the selected model and find the table by name or source. The table card shows the latest job status, rows from the latest successful load, refresh policy, next refresh, and last full reconciliation. The <strong>Copy ready</strong> count tracks tables with a usable snapshot.</p>
 <figure>${image("local-tables", "The transfers_local copy has four rows and a full refresh scheduled every hour")}<figcaption>The <code>transfers_local</code> card shows the last successful row count and the next refresh. Open <strong>Load history</strong> to inspect individual runs.</figcaption></figure>
-<p>Select <strong>Load history</strong> on the table card for the last 20 runs. Each entry shows the mode, trigger, status, duration, and row counts. <strong>Rows read</strong> can include rows at the watermark boundary. <strong>Total after commit</strong> is the size of the resulting copy. If a run fails, read the error on the card or in history and follow the <a href="../troubleshoot/#sync">sync troubleshooting steps</a>.</p>
+<p>Select <strong>Load history</strong> on the table card. By default each table keeps up to 20 runs. The <code>sync_history</code> limit is configurable, and older entries may be trimmed to fit the metadata budget. Each entry shows the mode, trigger, status, duration, and row counts. <strong>Rows read</strong> can include rows at the watermark boundary. <strong>Total after commit</strong> is the size of the resulting copy. If a run fails, read the error on the card or in history and follow the <a href="../troubleshoot/#sync">sync troubleshooting steps</a>.</p>
 <details class="example-details"><summary>Try an incremental update with the SQLite sample</summary>
 <p>After the first load shows three rows, run this command on the sample database. Select <strong>Sync now</strong> on <code>accounts_local</code> and open <strong>Load history</strong>. With the default lookback of zero, two rows are read (watermarks <code>3</code> and <code>4</code>), and the copy has three rows after commit.</p>
 ${code("Shell", syncDemoUpdate)}
@@ -350,6 +351,10 @@ ${code("Cypher", cypher)}
 ${code("Cypher", cyberInvestigation)}
 ${code("JSON", cyberParameters)}
 <p>Open the returned paths in ${link("query", "the graph view")} and select an edge to find the source event ID. Verify the account, process, and destination in the original telemetry before recording a finding.</p>`],
+        ["business-tasks", "Turn an investigation into a repeatable task", ({ link, ref }) => `
+<p>For recurring checks, enable the built-in alert or offboarding templates in the model’s <code>tasks</code> list. Use <code>task_options</code> to map labels and fields, select steps, classify access outcomes, or change the default 31-day event window. Tasks inherit the caller’s query permissions and tenant scope.</p>
+<p>To follow a different path, add a read-only <code>task_definitions</code> entry. The ${ref("examples/security-tasks/custom.yaml", "device_users example")} starts at an alert, follows <code>ALERT_DEVICE</code>, then traverses <code>USED_DEVICE</code> in reverse to find accounts that used that device. The ${ref("examples/security-tasks/custom-case.json", "test case")} checks the account and both evidence records.</p>
+<p>Validate the model and run the suite before publishing. Keep evidence and case budgets in the ${link("runtime", "runtime configuration")}. See the ${ref("docs/security-tasks.md", "task reference in Chinese")} for model fields and validation rules.</p>`],
         ["dependencies", "Service impact analysis", ({ code, link }) => `
 <p><strong>Question.</strong> Which services depend on the component being changed?</p>
 <p>Map an inventory table to <code>Service</code> nodes and calls or declared dependencies to <code>DEPENDS_ON</code> edges, directed from consumer to dependency. Keep ownership and environment as properties. For this illustrative schema, the query follows incoming dependencies up to three hops from <code>payments</code>.</p>

@@ -10,7 +10,9 @@ export default {
   description: "保留可恢复的检查点，升级 GraphLake 单机或集群，然后用同一模型版本和已知查询验收。",
   sections: [
     ["plan", "规划维护窗口并准备安装包", ({ asset, code, link }) => `
-<p>命令以 Debian 12、systemd 和 <code>/opt/graphlake/releases/</code> 布局为例，演示从 <code>v1.1.10</code> 升至 <code>${release}</code>。先核对<a href="${releasePage}">目标版本发行说明</a>，确认旧版能否读取维护窗口中可能写入的状态。若使用其他目标版本，同时替换安装包名、下载地址和验收的构建字符串。</p>
+<p>命令以 Debian 12、systemd 和 <code>/opt/graphlake/releases/</code> 布局为例，演示从 <code>v1.1.12</code> 升至 <code>${release}</code>。先核对<a href="${releasePage}">目标版本发行说明</a>，确认旧版能否读取维护窗口中可能写入的状态。若使用其他目标版本，同时替换安装包名、下载地址和验收的构建字符串。</p>
+<p>首次启动可以省略可选的${link("runtime", "运行配置")}，沿用原有默认值。原有模型无需转换。将生效的运行配置文件纳入部署备份。先升级所有服务和备份工具，再启用新的运行限制或使用 <code>task_options</code>、<code>task_definitions</code> 或 <code>deleted_value</code>。写入这些字段后若需回滚，请恢复与旧版兼容的检查点及启动配置。</p>
+<p>已核对的 v1.1.12 原始构建生成的内置任务报告，在套件不变、模型规则和运行配置均为默认值时可沿用。自定义构建、修改规则或调整限制时，请预留重新校验和发布的时间。</p>
 <p>先在隔离环境用已知数据演练升级和恢复。列出各主机的 Coordinator 和 Worker 单元、共用 <code>/opt/graphlake/current</code> 的服务、实际业务入口，以及需要验收的协议。在各主机用 Bash 执行，保留当前终端供后续命令使用 <code>target</code> 和 <code>checkpoint</code>。</p>
 <p>${asset("examples/upgrade/graphlake-release.sh", "下载 graphlake-release.sh")}。下面的命令也可下载它。脚本校验归档、解压到独立目录，在指定服务停止期间原子切换链接。此示例沿用现有 systemd 单元、启动参数和覆盖配置。其他版本若要求修改单元，请先确认差异再重启。</p>
 ${code("Shell", upgradeInit)}

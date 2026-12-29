@@ -1,12 +1,39 @@
 import upgrade from "./upgrade-zh.mjs";
 import {
   coordinatorOverride, fingerprintPostgres, haFlags, installClusterConfig, installMonitor,
-  labCluster, productionCluster, recoveryManifest, serviceChecks, setupBackupTimer,
+  labCluster, productionCluster, recoveryManifest, runtimeExample, serviceChecks, setupBackupTimer,
   startCluster, verifyBackup, workerUnit,
 } from "./operations-examples.mjs";
 
 export default {
   upgrade,
+  runtime: {
+    title: "运行限制",
+    description: "调整预览大小、查询和同步并发数，并让集群各节点使用一致的运行配置。",
+    sections: [
+      ["file", "只填写需要修改的配置", ({ code, ref }) => `
+<p>Linux 安装包中的 ${ref("deploy/runtime.example.yaml", "runtime.example.yaml")} 列出了全部默认值。把要调整的字段写到模型目录之外的文件中，例如 <code>/etc/graphlake/runtime.yaml</code>。未指定文件或省略字段时，沿用原有默认值。</p>
+<p>例如，把表格预览上限从 500 行、1 MiB 调至 1000 行、2 MiB。任一上限都可能让预览提前结束。此例还将每个图页的元素数降至最多 120 个，并把结果快照的最长保留时间设为一小时。</p>
+${code("YAML", runtimeExample)}
+<p>文件不得超过 64 KiB，服务账号须有读取权限。遇到未知字段、取值越界或文件不可读时，进程将无法启动。</p>`],
+      ["startup", "启动时加载配置", ({ code, link }) => `
+<p>使用随包提供的 systemd 服务时，在 <code>/etc/graphlake/graphlake.env</code> 中添加下行，保留其他配置。定时备份服务也会读取这个文件。</p>
+${code("Environment", "GRAPHLAKE_RUNTIME_CONFIG=/etc/graphlake/runtime.yaml")}
+<p>直接启动时，在 <code>graphlake</code> 或 <code>graphlake-admin</code> 的子命令前添加 <code>--runtime-config /etc/graphlake/runtime.yaml</code>。只有 <code>graphlake-admin</code> 会读取上述环境变量，显式命令行参数优先。</p>
+<p>所有 Coordinator、Worker 及手动备份和恢复命令都应使用相同配置。重启相关进程，检查 <code>/readyz</code> 后刷新控制台。${link("cluster", "集群拓扑")}仍通过 <code>--cluster-config</code> 指定。</p>`],
+      ["budgets", "选择要调整的限制", ({ link, ref }) => `
+<dl class="plain-list">
+  <dt>查询和导出</dt><dd><code>service.max_query_slots</code> 默认为 8。在该上限内用 <code>--query-slots</code> 设置实际并发数。图分页、邻居会话、快照和下载票据在 <code>query</code> 组配置。</dd>
+  <dt>图执行</dt><dd><code>max_traversal_hops</code> 默认为 256 跳。<code>engine</code> 组控制分区内存和 Gremlin 计划规模。分区 CSR 单独使用 <code>cluster.csr_max_hops</code>，默认 1024 跳。</dd>
+  <dt>本地表</dt><dd><code>sync_slots</code> 默认允许两个并发加载任务。<code>sync</code> 组控制刷新间隔、超时和重试等待。创建${link("local-tables", "本地表")}时可以指定软删除标记。</dd>
+  <dt>业务任务</dt><dd>运行配置的 <code>tasks</code> 组限制场景数、证据大小和校验资源。${link("use-cases", "调查规则")}写入模型，随模型版本管理。</dd>
+</dl>
+<p>各字段的范围和生效条件见${ref("docs/admin-limits.zh-CN.md", "管理服务运行限制")}和${ref("docs/engine-limits.zh-CN.md", "图遍历与低内存执行配置")}。</p>`],
+      ["verify", "验证配置变更", ({ link }) => `
+<p>重启后，在已登录的会话中检查 <code>GET /api/v1/options</code> 返回的 <code>runtime_limits</code>，核对控制台使用的限制。执行结果已知的查询，查看预览和图分页，与变更前的结果对比。</p>
+<p>下调预览上限前，先让大快照到期。旧结果返回 <code>result_expired</code> 时，重新执行查询。邻居页边界变化后，若出现 <code>invalid_neighbor_cursor</code>，重新展开节点。${link("upgrade", "升级")}前请确认已有任务套件符合调整后的预算。</p>`],
+    ],
+  },
   cluster: {
     title: "集群安装",
     description: "部署 Coordinator 和 Worker，验证分布式查询，再扩展到跨主机和故障接管。",
@@ -28,12 +55,12 @@ ${code("systemd", coordinatorOverride)}
 <p>首次使用的 catalog 需初始化一次管理员密码。若已有管理员，从第二条命令开始。</p>
 ${code("Shell", startCluster)}
 <p>打开 <code>http://127.0.0.1:7337/</code>，远程访问可用 SSH 隧道。${link("model", "发布模型")}后，在<strong>运行配置 → 健康检查</strong>中检查模型，再运行一条结果已知的查询。实际采用分布式阶段的查询会在原始响应的 <code>distributed</code> 字段显示参与 Worker 和阶段数量。小规模探测查询可能只在一个 Worker 上执行。</p>`],
-      ["production", "4. 扩展到多台主机", ({ code, ref }) => `
+      ["production", "4. 扩展到多台主机", ({ code, link, ref }) => `
 <p>同步各主机时钟，准备具备多数派的 etcd 集群，以及使用独立前缀的 S3 兼容存储。各节点使用同一份集群配置。为运行账号授予该前缀所需权限，并为来源数据使用只读凭据。Parquet 可放到共享对象存储，也可在所有读取节点挂载同一份文件。</p>
 ${code("YAML", productionCluster)}
 <p>替换示例中的地址和存储前缀。<code>metadata</code> 最多配置同一个 etcd 集群的三个成员入口。集群 CA 必须信任私有 TLS 端点。每台主机在 <code>identity_file</code> 对应路径部署包含证书和私钥的 PEM 文件，确保服务账号可读。</p>
 <p>每台 Worker 主机启动一个实例，Worker 仍仅监听 IPv4 回环地址。通过 mTLS 反向代理校验客户端证书，仅转发 <code>/internal/v1/jobs</code>、<code>/internal/v1/stages</code>、<code>/internal/v1/csr</code>、<code>/internal/v1/identity</code> 和 <code>/internal/v1/readiness/{model}/{revision}</code>。把代理的私有 HTTPS 地址写入 <code>workers</code>，逐节点检查 etcd、共享存储和来源访问。</p>
-<p>将 <code>distributed_partitions</code> 设为 2 至 8，可让符合条件的查询使用分布式阶段。设为 0 时，每条查询派给一个 Worker。调优参数及内存语义见${ref("deploy/cluster.md#单条查询跨节点执行", "分布式执行参考")}。</p>`],
+<p>使用默认${link("runtime", "运行限制")}时，将 <code>distributed_partitions</code> 设为 2 至 8，可让符合条件的查询使用分布式阶段。设为 0 时，每条查询派给一个 Worker。需要调整允许的范围时，在所有节点设置相同的 <code>distributed_min_partitions</code> 和 <code>distributed_max_partitions</code>。调优参数及内存语义见${ref("deploy/cluster.md#单条查询跨节点执行", "分布式执行参考")}。</p>`],
       ["failover", "5. 启用 Coordinator 故障接管", ({ code, link, ref }) => `
 <p>两台 Coordinator 使用相同构建、集群命名空间和启动用的 catalog，管理员密码哈希也保持一致。在两台 Coordinator 的服务命令中加入下方参数，并将公开地址设为浏览器访问的正式 HTTPS 源地址。</p>
 ${code("Shell flags", haFlags)}

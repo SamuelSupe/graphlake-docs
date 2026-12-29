@@ -1,8 +1,8 @@
 export const repository = "https://github.com/SamuelSupe/graphlake";
 export const site = "https://samuelsupe.github.io/graphlake/";
-export const release = "v1.1.11";
-export const sourceDigestPrefix = "1ae4b67c7555";
-export const reference = `${repository}/blob/9e6be9a76328d39c8c34b4a7ce8fec6b70870d32`;
+export const release = "v1.1.13";
+export const sourceDigestPrefix = "f785fbaf7b1b";
+export const reference = `${repository}/blob/${release}`;
 export const releasePage = `${repository}/releases/tag/${release}`;
 const artifact = `graphlake-${release}-${sourceDigestPrefix}-linux`;
 const downloadBase = `${repository}/releases/download/${release}`;
@@ -106,6 +106,7 @@ export const mcpConfig = JSON.stringify({
   },
 }, null, 2);
 
-export const packagesList = (checksum) => `<ul class="downloads">${packages.map(({ arch, url }) =>
+const sourceUrl = `${downloadBase}/graphlake-${release}-${sourceDigestPrefix}-source.tar.gz`;
+export const packagesList = (checksum, sourceLabel) => `<ul class="downloads">${packages.map(({ arch, url }) =>
   `<li><a href="${url}">${arch === "x86_64" ? "AMD64" : "ARM64"} <code>${arch}</code></a><a href="${url}.sha256">${checksum}</a></li>`
-).join("")}</ul>`;
+).join("")}<li><a href="${sourceUrl}">${sourceLabel}</a><a href="${sourceUrl}.sha256">${checksum}</a></li></ul>`;

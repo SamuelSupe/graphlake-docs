@@ -1,3 +1,9 @@
+export const runtimeExample = `preview_rows: 1000
+preview_bytes: 2097152
+query:
+  graph_page_elements: 120
+  snapshot_ttl_seconds: 3600`;
+
 export const labCluster = `name: finance-lab
 metadata: http://127.0.0.1:2379
 storage: /var/lib/graphlake/cluster-data

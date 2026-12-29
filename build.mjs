@@ -11,7 +11,7 @@ const groups = [
   ["start", ["docs", "install", "first-model", "quickstart", "concepts"]],
   ["guides", ["sources", "datasources", "model", "query", "query-recipes", "algorithms", "local-tables", "use-cases"]],
   ["integration", ["clients", "access", "mcp"]],
-  ["operations", ["deploy", "cluster", "upgrade", "monitoring", "recovery", "troubleshoot"]],
+  ["operations", ["deploy", "runtime", "cluster", "upgrade", "monitoring", "recovery", "troubleshoot"]],
 ];
 const pages = ["", ...groups.flatMap(([, slugs]) => slugs)];
 // Captured width, English height, and Chinese height when the text wraps differently.
@@ -349,7 +349,7 @@ await Promise.all(Object.keys(locales).flatMap((locale) => pages.map(async (slug
   const target = new URL(dir(locale, slug), output);
   await mkdir(target, { recursive: true });
   const { html, index } = renderPage(locale, slug);
-  await writeFile(new URL("index.html", target), html);
+  await writeFile(new URL("index.html", target), html.replace(/^[ \t]+$/gm, ""));
   if (index) await writeFile(new URL("index.json", target), JSON.stringify(index));
 })));
 console.log(`Built ${pages.length * Object.keys(locales).length} pages in dist/`);

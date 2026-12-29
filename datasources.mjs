@@ -24,6 +24,10 @@ const groups = [
     ["starrocks", "StarRocks", "starrocks", "Connect to the MySQL-compatible endpoint and map columns in a table or view.", "连接兼容 MySQL 的端点，映射表或视图中的字段。"],
     ["trino", "Trino", "trino", "Connect to the coordinator. Reference tables using source.catalog.schema.table.", "连接 Trino Coordinator，按 source.catalog.schema.table 引用表。"],
   ]],
+  ["observability", "Observability", "可观测性", [
+    ["guance", "Guance", "", "Set the server connection name to browse services, monitors, and measurements. Map a named DQL query with a fixed time window.", "填写服务端连接名，浏览服务、监控器和指标集。也可映射指定起止时间的 DQL 命名查询。", "观测云"],
+    ["scopedb", "ScopeDB", "", "Choose tables and views in the configured database and schema, or map a named read-only ScopeQL query.", "选择连接指定的数据库和 schema 中的表或视图，也可映射只读 ScopeQL 命名查询。"],
+  ]],
   ["files", "Files and lakehouse tables", "文件与湖仓表", [
     ["parquet", "Parquet", "parquet", "Map local files or object URLs to a table. GraphLake reads the schema from Parquet metadata.", "将本地文件或对象 URL 映射为表。GraphLake 从 Parquet 元数据读取结构。"],
     ["csv", "CSV", "", "Map UTF-8, comma-separated files with headers. Declare column names and types in file order.", "映射带表头的 UTF-8 逗号分隔文件，按文件顺序声明列名和类型。"],
@@ -67,8 +71,8 @@ export function datasourcePage(zh) {
     }))),
     sections: [
       ["start", zh ? "接入你的数据" : "Connect your data", ({ link, ref }) => zh
-        ? `<p>按名称或类型找到连接器，再按${link("sources", "数据源接入教程")}在控制台添加连接并核对表结构。每个连接器旁的 <code>type</code> 或 <code>storage.provider</code> 是模型 YAML 中对应的设置。</p><p>字段类型、认证配置和各协议的读取限制见${ref("docs/reference.zh-CN.md#图映射与连接器", "连接器参考")}。</p>`
-        : `<p>Find a connector by name or type, then follow the ${link("sources", "connection walkthrough")} to add it in the console and inspect its tables. The <code>type</code> or <code>storage.provider</code> beside each connector is the corresponding model YAML setting.</p><p>For field types, authentication, and protocol limits, see the ${ref("docs/reference.zh-CN.md#图映射与连接器", "connector reference")}.</p>`],
+        ? `<p>按名称或类型找到连接器，再按${link("sources", "数据源接入教程")}在控制台添加连接并核对表结构。每个连接器旁的 <code>type</code> 或 <code>storage.provider</code> 是模型 YAML 中对应的设置。</p><p>字段类型、认证配置和各协议的读取限制见${ref("docs/reference.zh-CN.md#图映射与连接器", "连接器参考")}。使用观测云和 ScopeDB 时，可参考${ref("docs/observability-sources.zh-CN.md", "服务发布排障示例")}。</p>`
+        : `<p>Find a connector by name or type, then follow the ${link("sources", "connection walkthrough")} to add it in the console and inspect its tables. The <code>type</code> or <code>storage.provider</code> beside each connector is the corresponding model YAML setting.</p><p>For field types, authentication, and protocol limits, see the ${ref("docs/reference.zh-CN.md#图映射与连接器", "connector reference")}. For Guance and ScopeDB, see the ${ref("examples/service-release.yaml", "service release model")} and its ${ref("examples/service-release.cypher", "Cypher query")}.</p>`],
       ...groups.map(([id, en, cn, entries]) => [id, zh ? cn : en, ({ assets }) => `
 <ul class="datasource-grid" role="list">
   ${entries.map(([key, name, icon, english, chinese, chineseName, config = "type: " + key]) => `

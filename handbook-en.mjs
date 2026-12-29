@@ -33,6 +33,7 @@ export default {
         ["mcp", "Connect an AI client", "Enable MCP, issue a token, and verify tools."],
         ["access", "Users and permissions", "Assign model roles and tenant scope."],
         ["deploy", "Deployment", "Choose a topology and verify readiness."],
+        ["runtime", "Runtime limits", "Adjust query, sync, and cluster limits at startup."],
         ["cluster", "Cluster setup", "Start Workers and configure failover."],
         ["upgrade", "Upgrade and roll back", "Back up state and verify a staged rollout."],
         ["monitoring", "Monitoring", "Check sources, models, and Workers."],

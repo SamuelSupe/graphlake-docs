@@ -1,12 +1,39 @@
 import upgrade from "./upgrade-en.mjs";
 import {
   coordinatorOverride, fingerprintPostgres, haFlags, installClusterConfig, installMonitor,
-  labCluster, productionCluster, recoveryManifest, serviceChecks, setupBackupTimer,
+  labCluster, productionCluster, recoveryManifest, runtimeExample, serviceChecks, setupBackupTimer,
   startCluster, verifyBackup, workerUnit,
 } from "./operations-examples.mjs";
 
 export default {
   upgrade,
+  runtime: {
+    title: "Runtime limits",
+    description: "Set the preview size, control query and sync concurrency, and apply the same limits across a cluster.",
+    sections: [
+      ["file", "Start with a small YAML file", ({ code, ref }) => `
+<p>The Linux package includes ${ref("deploy/runtime.example.yaml", "runtime.example.yaml")} with all default values. Copy only the fields you want to change to a file outside the model catalog, such as <code>/etc/graphlake/runtime.yaml</code>. Without a file, or for any omitted field, GraphLake keeps the existing default.</p>
+<p>For example, raise the table preview from 500 rows and 1 MiB to 1,000 rows and 2 MiB. Either limit can stop the preview. This example also reduces each graph page to at most 120 elements and retains result snapshots for up to an hour.</p>
+${code("YAML", runtimeExample)}
+<p>Keep the file within 64 KiB and readable by the service account. An unknown key, invalid range, or unreadable file prevents startup.</p>`],
+      ["startup", "Apply settings at startup", ({ code, link }) => `
+<p>For the packaged systemd service, add this line to <code>/etc/graphlake/graphlake.env</code>. Preserve the other entries. The scheduled backup service uses the same file.</p>
+${code("Environment", "GRAPHLAKE_RUNTIME_CONFIG=/etc/graphlake/runtime.yaml")}
+<p>For a direct launch, pass <code>--runtime-config /etc/graphlake/runtime.yaml</code> to <code>graphlake</code> or <code>graphlake-admin</code> before the subcommand. Only <code>graphlake-admin</code> reads the environment variable. The explicit flag takes precedence.</p>
+<p>Use the same settings on all Coordinators and Workers, including manual backup and recovery commands. Restart affected processes, check <code>/readyz</code>, and reload the console. For a ${link("cluster", "cluster")}, keep topology settings in <code>--cluster-config</code>.</p>`],
+      ["budgets", "Choose which limit to adjust", ({ link, ref }) => `
+<dl class="plain-list">
+  <dt>Queries and exports</dt><dd><code>service.max_query_slots</code> defaults to 8. Set actual concurrency with <code>--query-slots</code> within that ceiling. Use <code>query</code> for graph pages, neighbor sessions, snapshots, and download tickets.</dd>
+  <dt>Graph execution</dt><dd><code>max_traversal_hops</code> defaults to 256. The <code>engine</code> group controls partition memory and Gremlin plan limits. Partitioned CSR has its own <code>cluster.csr_max_hops</code>, which defaults to 1,024.</dd>
+  <dt>Local tables</dt><dd><code>sync_slots</code> defaults to two concurrent loads. The <code>sync</code> group sets refresh intervals, timeouts, and retry delays. Choose the soft-delete marker when you create a ${link("local-tables", "local table")}.</dd>
+  <dt>Business tasks</dt><dd>The runtime <code>tasks</code> group limits case counts, evidence size, and validation resources. Define the ${link("use-cases", "investigation rules")} in the model so they follow its revisions.</dd>
+</dl>
+<p>See the detailed references in Chinese for ${ref("docs/admin-limits.zh-CN.md", "service limits")} and ${ref("docs/engine-limits.zh-CN.md", "engine settings")}.</p>`],
+      ["verify", "Verify a change", ({ link }) => `
+<p>After restarting, check <code>runtime_limits</code> in the authenticated <code>GET /api/v1/options</code> response for the limits shown in the console. Run a known query, inspect the preview and graph pages, and compare the results with the previous run.</p>
+<p>Let large snapshots expire before lowering preview limits. If an old result returns <code>result_expired</code>, run the query again. If a change to neighbor page boundaries returns <code>invalid_neighbor_cursor</code>, expand the node again. Check existing task suites against tighter budgets before the ${link("upgrade", "upgrade")}.</p>`],
+    ],
+  },
   cluster: {
     title: "Install a cluster",
     description: "Deploy a Coordinator and Workers, verify distributed queries, then extend the same setup to a multi-host cluster with failover.",
@@ -28,12 +55,12 @@ ${code("systemd", coordinatorOverride)}
 <p>For a fresh catalog, initialize the administrator password once. If the catalog already has an administrator, start at the second command.</p>
 ${code("Shell", startCluster)}
 <p>Open the workbench at <code>http://127.0.0.1:7337/</code>, using an SSH tunnel for remote access. ${link("model", "Publish a model")}, check it in <strong>Runtime Settings → Health Checks</strong>, and run a query with a known result. For queries that use distributed stages, inspect <code>distributed</code> in the raw response for participating Workers and stage counts. A small canary can pass even when its plan runs on one Worker.</p>`],
-      ["production", "4. Move to multiple hosts", ({ code, ref }) => `
+      ["production", "4. Move to multiple hosts", ({ code, link, ref }) => `
 <p>Use synchronized clocks, an etcd cluster with quorum, and an S3-compatible bucket with a dedicated prefix. Deploy the same cluster configuration on each node. Give the service account access to that bucket prefix, and use read-only credentials for mapped source data. Use shared object storage for Parquet or mount the same files on every node that reads them.</p>
 ${code("YAML", productionCluster)}
 <p>Replace the example addresses and storage prefix. List up to three members of the same etcd cluster. The cluster CA file must trust the private TLS endpoints. Each node's <code>identity_file</code> is a PEM certificate and private key at the configured path, readable by the service account.</p>
 <p>Start one Worker instance per host. Its listener stays on IPv4 loopback. Put an mTLS reverse proxy in front of each Worker, verify client certificates, and forward only <code>/internal/v1/jobs</code>, <code>/internal/v1/stages</code>, <code>/internal/v1/csr</code>, <code>/internal/v1/identity</code>, and <code>/internal/v1/readiness/{model}/{revision}</code>. The <code>workers</code> entries name these private proxies. Confirm access to etcd, shared storage, and mapped sources on every host.</p>
-<p>Set <code>distributed_partitions</code> from 2 to 8 for eligible distributed query stages, or 0 to dispatch each query to one Worker. Review the ${ref("deploy/cluster.md#单条查询跨节点执行", "query execution and memory reference")} before tuning.</p>`],
+<p>With the default ${link("runtime", "runtime limits")}, set <code>distributed_partitions</code> from 2 to 8 for eligible distributed query stages, or 0 to dispatch each query to one Worker. To adjust the permitted range, set <code>distributed_min_partitions</code> and <code>distributed_max_partitions</code> on every node. Review the ${ref("deploy/cluster.md#单条查询跨节点执行", "query execution and memory reference")} before tuning.</p>`],
       ["failover", "5. Enable Coordinator failover", ({ code, link, ref }) => `
 <p>Give the two Coordinator hosts the same build, cluster namespace, and bootstrap catalog, including the same administrator password hash. Add these flags to both Coordinator service commands. Set the public URL to the actual HTTPS origin used by the browser.</p>
 ${code("Shell flags", haFlags)}

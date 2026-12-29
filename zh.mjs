@@ -73,10 +73,10 @@ export default {
       title: "Linux 安装",
       description: "在 Debian 12 或兼容的 glibc Linux 主机上通过 systemd 运行 GraphLake 单机服务。",
       sections: [
-        ["download", "1. 下载并校验", ({ code, releasePage }) => `
+        ["download", "1. 下载并校验", ({ code, link, releasePage }) => `
 <p>准备具备 <code>sudo</code> 权限、glibc 2.36 或更高版本的主机。<a href="${releasePage}">${release} 发行包</a>包含命令行工具、管理服务、已构建的工作台和 systemd 配置。运行 <code>uname -m</code> 确认架构，下载对应的压缩包和校验文件。</p>
-<p>GraphLake ${release} 支持在列表和卡片之间切换模型目录视图，在画布旁搜索模型结构，也可以直接运行根据已发布模型生成的样例查询。顶部导航可切换模型目录和管理页面。</p>
-${packagesList("SHA-256 校验文件")}
+<p>GraphLake ${release} 随包提供 <code>runtime.example.yaml</code>。首次安装可保留默认值，之后按需调整${link("runtime", "运行限制")}、在模型中定义业务任务，或为本地表指定精确的软删除值。</p>
+${packagesList("SHA-256 校验文件", "源码归档")}
 <p>也可以在下载目录执行以下命令。校验输出 <code>OK</code> 后，在同一个终端会话继续安装。</p>
 ${code("Shell", download)}`],
         ["install", "2. 安装服务", ({ code, link }) => `
@@ -270,12 +270,13 @@ ${code("JSON", '{"account_id":1}')}
 </dl>
 <p>首次加载会读取全表，即使选择了增量更新。后续增量会重读已提交的水位边界，再按主键合并。主键须稳定、唯一且非空。每次插入或更新都要推进水位。源表物理删除和重读窗口外的变更需要全量对账。</p>
 <p>创建增量表时，可以按增量字段的单位设置<strong>重读窗口</strong>，让任务重新读取更早的记录。来源用非空布尔列或整数列记录删除时，可选择<strong>软删除字段</strong>，让增量刷新移除标记为已删除的主键。</p>
+<p>留空<strong>删除值</strong>时，布尔值 <code>true</code> 或任意非零整数均表示删除。若 <code>1</code> 表示正常、<code>2</code> 表示删除，请把删除值（<code>deleted_value</code>）设为 <code>2</code>。全量加载、增量合并和对账都只从本地副本移除标记为 <code>2</code> 的行，来源数据不受影响。</p>
 <p>已创建的表可以通过<strong>刷新配置 → 保存配置</strong>调整下一次任务使用的方式、间隔或超时。只有创建时配置了主键和增量字段的表才提供增量模式。更换来源、加载字段、主键或增量字段时应新建本地表。临时执行一次全量可选择<strong>更多操作 → 从源表全量加载</strong>。<strong>立即同步</strong>使用当前配置的刷新方式。</p>
 <figure>${image("local-sync-settings", "创建本地表时选中 id 作为主键，增量字段为 updated_seq")}<figcaption>保留三个来源字段，将 <code>id</code> 勾选为<strong>主键</strong>，再将<strong>增量字段</strong>设为 <code>updated_seq</code>。</figcaption></figure>`],
         ["status", "查看同步状态与加载历史", ({ code, image }) => `
 <p>进入当前模型的<strong>本地表与同步</strong>，按表名或来源找到表。卡片显示最新任务状态、最近成功行数、刷新策略、下次刷新时间和最近全量对账时间。顶部的<strong>副本已就绪</strong>统计已有可用快照的表。</p>
 <figure>${image("local-tables", "本地表 transfers_local 已同步四行数据，每小时执行一次全量替换")}<figcaption>在 <code>transfers_local</code> 卡片上核对最近成功行数和下次刷新时间。打开<strong>加载历史</strong>查看每次任务的结果。</figcaption></figure>
-<p>点击表卡片上的<strong>加载历史</strong>（Load history），查看最近 20 次任务的刷新方式、触发来源、状态、耗时和行数。<strong>本次读取</strong>可能包含重读的水位边界行，<strong>提交后总计</strong>是副本合并后的行数。任务失败时，在表卡片或历史中查看报错，再按<a href="../troubleshoot/#sync">同步故障排查</a>处理。</p>
+<p>点击表卡片上的<strong>加载历史</strong>（Load history），查看任务的刷新方式、触发来源、状态、耗时和行数。每张表默认最多保留 20 次任务，可通过 <code>sync_history</code> 调整。元数据接近容量上限时会提前裁剪较旧的记录。<strong>本次读取</strong>可能包含重读的水位边界行，<strong>提交后总计</strong>是副本合并后的行数。任务失败时，在表卡片或历史中查看报错，再按<a href="../troubleshoot/#sync">同步故障排查</a>处理。</p>
 <details class="example-details"><summary>用 SQLite 样例试一次增量更新</summary>
 <p>首次加载显示三行后，在样例数据库上执行以下命令。对 <code>accounts_local</code> 点击<strong>立即同步</strong>，再打开<strong>加载历史</strong>。重读窗口为默认值零时，本次读取两行（水位 <code>3</code> 和 <code>4</code>），提交后副本共有三行。</p>
 ${code("Shell", syncDemoUpdate)}
@@ -351,6 +352,10 @@ ${code("Cypher", cypher)}
 ${code("Cypher", cyberInvestigation)}
 ${code("JSON", cyberParameters)}
 <p>在${link("query", "图视图")}打开返回路径，选择边取得源事件 ID，再回查原始日志，核对账号、进程和目标端点。</p>`],
+        ["business-tasks", "将调查步骤保存为可复用的业务任务", ({ link, ref }) => `
+<p>在模型的 <code>tasks</code> 列表启用内置告警或离职模板。使用 <code>task_options</code> 映射标签和字段、选取步骤、划分访问结果，或调整默认最长 31 天的事件窗口。任务继承调用者的查询权限和租户范围。</p>
+<p>需要沿新的路径查询时，在 <code>task_definitions</code> 中添加只读任务。${ref("examples/security-tasks/custom.yaml", "device_users 示例")}从告警出发，沿 <code>ALERT_DEVICE</code> 找到设备，再反向沿 <code>USED_DEVICE</code> 查找使用过该设备的账号。${ref("examples/security-tasks/custom-case.json", "固定场景")}同时核对账号和两条来源证据。</p>
+<p>发布前先校验模型并运行套件。场景数和证据预算应写到${link("runtime", "运行配置")}。字段和校验规则见${ref("docs/security-tasks.md", "模型业务任务与发布检查")}。</p>`],
         ["dependencies", "服务变更影响分析", ({ code, link }) => `
 <p><strong>问题</strong> 哪些服务依赖即将变更的组件？</p>
 <p>把服务清单映射为 <code>Service</code> 节点，把调用或声明的依赖映射为从调用方指向被依赖方的 <code>DEPENDS_ON</code> 边，保留归属团队和环境属性。以下查询使用示例模型查找距 <code>payments</code> 最多三跳的依赖路径。</p>

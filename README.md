@@ -1,6 +1,6 @@
 # GraphLake documentation site
 
-Product overview, 90-second films and bilingual guides for [GraphLake v1.1.11](https://github.com/SamuelSupe/graphlake/releases/tag/v1.1.11).
+Product overview, 90-second films and bilingual guides for [GraphLake v1.1.13](https://github.com/SamuelSupe/graphlake/releases/tag/v1.1.13).
 
 [English homepage](https://samuelsupe.github.io/graphlake/) · [中文首页](https://samuelsupe.github.io/graphlake/zh/) · [Documentation](https://samuelsupe.github.io/graphlake/docs/) · [中文文档](https://samuelsupe.github.io/graphlake/zh/docs/)
 
@@ -46,6 +46,7 @@ After [Pages deployment](https://github.com/SamuelSupe/graphlake/actions) comple
 - `assets/graphlake-logo.png` is the [official GraphLake mark](https://github.com/SamuelSupe/graphlake/blob/44a01cbf615587fe5d4dea3cd1468c96454d4944/web/src/assets/graphlake-logo.png). The header and favicon use this same image.
 - The home page builds its interactive transfer diagram from `assets/examples/transfer/transfers.jsonl`. When editing the sample, keep the account names in `home.mjs`, the path and amounts in `build.mjs`, the bilingual text and the query examples in `handbook-examples.mjs` in sync.
 - The `ops-*.jpg` health check uses two Workers. The telemetry, backup, and restore controls show a standalone instance.
+- The [runtime guide](https://samuelsupe.github.io/graphlake/runtime/) and [运行限制](https://samuelsupe.github.io/graphlake/zh/runtime/) share the example in `operations-examples.mjs`. Check it against `deploy/runtime.example.yaml` in the target release and keep the model rules in the use cases guide separate from process settings.
 - The upgrade guides live in `upgrade-en.mjs` and `upgrade-zh.mjs`. They use the shared commands in `upgrade-examples.mjs`, the release helper in `assets/examples/upgrade/`, and the `upgrade-*.jpg` captures of model health and query results.
 - The graph algorithm and CSR guides live in `algorithms-en.mjs` and `algorithms-zh.mjs`. They use the transfer sample with an added isolated account, the runnable `assets/examples/algorithms/csr_demo.py` script, and the `csr-*.jpg` cluster screenshots.
 - The developer integration guides live in `clients-en.mjs` and `clients-zh.mjs`. Their code blocks and downloads share the runnable Python files in `assets/examples/clients/`. The `clients-*.jpg` screenshots show the published sample and its query-only service account.

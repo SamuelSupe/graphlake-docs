@@ -1,9 +1,9 @@
-import { repository, release as candidate, sourceDigestPrefix as build } from "./examples.mjs";
+import { repository, release as candidate, site, sourceDigestPrefix as build } from "./examples.mjs";
 
 export const upgradeInit = `set -euo pipefail
 work_dir=$(mktemp -d)
 cd "$work_dir"
-docs=https://graphlake-docs.pages.dev/assets/examples
+docs=${site}assets/examples
 curl -fSLO "$docs/upgrade/graphlake-release.sh"
 curl -fSLO "$docs/clients/http_query.py"`;
 

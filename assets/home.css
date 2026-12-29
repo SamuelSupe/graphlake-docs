@@ -19,7 +19,7 @@
   position: relative; display: flex; align-items: center;
   min-height: clamp(33rem, 43vw, 43rem); padding-block: 5.2rem;
 }
-.hero-copy { width: 49%; position: relative; z-index: 1; }
+.hero-copy { width: 44%; position: relative; z-index: 1; }
 .hero h1 {
   color: #fbfdff; font-size: clamp(3.8rem, 5.9vw, 5.6rem);
   font-weight: 540; line-height: 1.035; letter-spacing: -.064em;
@@ -43,8 +43,35 @@
 .hero-actions .primary:hover { background: #3974ff; }
 .hero-actions .secondary { background: #ffffff05; }
 .hero-actions .secondary:hover { background: #ffffff12; border-color: #ffffff8c; }
-.graph-orbit { position: absolute; width: 68%; left: 42.5%; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.graph-orbit { position: absolute; width: 68%; left: 42.5%; top: 50%; transform: translateY(-50%); pointer-events: none; opacity: .32; }
 .graph-orbit canvas { display: block; width: 100%; aspect-ratio: 1000/850; }
+.overview-film { width: 53%; margin-left: auto; position: relative; color: var(--starlight); }
+.player {
+  position: relative; background: #030a17; border-radius: 14px;
+  box-shadow: 0 18px 64px #0003, 0 0 0 1px #a4c9ff42;
+}
+.player video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: inherit; }
+.player .play {
+  position: absolute; inset: 0; width: 100%; height: 100%; background: transparent;
+  border: 0; border-radius: inherit; padding: 0; color: white;
+}
+.play svg {
+  position: absolute; top: 63%; left: 50%; transform: translate(-50%, -50%);
+  width: clamp(2.6rem, 9%, 4rem); border-radius: 50%; fill: #0b2247; background: #f7fbff;
+  box-shadow: 0 0 0 7px #ffffff24, 0 8px 40px #0008; transition: background .18s;
+}
+.play:hover svg, .play:focus-visible svg { background: #a4f6ff; }
+.play span {
+  position: absolute; right: 3%; bottom: 5%; padding: .12rem .42rem;
+  font-variant-numeric: tabular-nums; background: #050b18cc; border-radius: .3rem;
+}
+.overview-film figcaption { position: relative; padding-top: .85rem; }
+.overview-film a { color: inherit; }
+.overview-film figcaption a { float: right; display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; }
+.overview-film a svg { width: 1.12rem; }
+.overview-film summary { cursor: pointer; width: fit-content; }
+.overview-film summary:hover, .overview-film a:hover { color: #65dffe; }
+.overview-film details p { margin-top: 1rem; font-size: 1rem; line-height: 1.7; }
 .connector-band { background: var(--rail-bg); border-block-end: 1px solid var(--line); }
 .connector-row, .connectors, .connectors a, .connector-index { display: flex; align-items: center; }
 .connector-row { padding-block: 2.1rem; gap: clamp(1.8rem, 4.2vw, 4rem); }
@@ -154,7 +181,8 @@
   .connectors { width: 100%; }
   .connector-index { border: none; padding: 0; }
   .graph-orbit { left: 44%; }
-  .hero-copy { width: 54%; }
+  .hero h1 { font-size: 5.9vw; }
+  :lang(zh) .hero h1 { font-size: 5vw; }
   .hero-copy p { max-width: 23em; }
   .workflow, .recipes > div { gap: 4%; }
   .steps p, .recipes p, .case-list p { font-size: .92rem; }
@@ -162,14 +190,15 @@
   .use-cases h2 { margin-bottom: 2rem; }
 }
 @media (max-width: 820px) {
-  .hero { flex-direction: column; padding-block: 3.7rem 0; min-height: 0; }
+  .hero { flex-direction: column; padding-block: 3.7rem 2rem; min-height: 0; gap: 2.4rem; }
   .hero-copy { width: 100%; text-align: center; }
   .hero h1 { font-size: clamp(3rem, 9vw, 4.2rem); }
   :lang(zh) .hero h1 { font-size: clamp(2.5rem, 7.75vw, 3.65rem); }
   .hero h1 span, .hero-copy p { margin-inline: auto; }
   .hero-copy p { font-size: 1.04rem; max-width: 30em; }
   .hero-actions { justify-content: center; margin-top: 1.65rem; }
-  .graph-orbit { position: relative; left: auto; top: auto; transform: none; width: min(114%, 36rem); margin: -2% auto -6%; }
+  .graph-orbit { left: 50%; top: auto; bottom: 0; transform: translateX(-50%); width: min(114%, 42rem); opacity: .2; }
+  .overview-film { width: min(100%, 40rem); margin-inline: auto; }
   .connectors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.45rem .5rem; }
   .connectors a { justify-content: center; }
   .workflow, .recipes > div { grid-template-columns: minmax(0,1fr); gap: 2.4rem; }
@@ -190,7 +219,7 @@
   .hero-actions { gap: .6rem; }
   .hero-actions .button { padding-inline: .88rem; font-size: .82rem; min-height: 44px; gap: .4rem; }
   .hero-actions .button svg { width: 1rem; }
-  .graph-orbit { margin-block: -.4rem -1.2rem; }
+  .overview-film figcaption { font-size: .8rem; }
   .connectors { grid-template-columns: repeat(2, 1fr); gap: 1.2rem 1.75rem; width: max-content; }
   .connectors a { justify-content: start; }
   .languages { padding-inline: .8rem; gap: .65rem; }

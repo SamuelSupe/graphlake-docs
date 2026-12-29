@@ -37,7 +37,30 @@ function exampleGraph(home) {
   </figure>`;
 }
 
-export function landingPage({ home, articles, assets, href, svg, code, transferPath }) {
+function overviewFilm(film, locale, assets, svg) {
+  const src = `${assets}graphlake-${locale}.mp4`;
+  return `<figure class="overview-film">
+    <div class="player">
+      <video controls playsinline preload="none" width="1280" height="720" aria-label="${film.name}"
+             poster="${assets}cover-${locale}.webp" src="${src}">
+        <a href="${src}">${film.name}</a>
+      </video>
+      <button class="play" hidden aria-label="${film.play}">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M25 18.7c0-1.5 1.7-2.4 3-1.6L49 30.4c1.2.7 1.2 2.5 0 3.2L28 46.9c-1.3.8-3-.1-3-1.6z"/></svg>
+        <span aria-hidden="true">01:30</span>
+      </button>
+    </div>
+    <figcaption>
+      <a href="${src}" download="GraphLake-90s-${locale}.mp4">${svg("download")}${film.download}</a>
+      <details>
+        <summary>${film.transcript}</summary>
+        ${film.paragraphs.map(text => `<p>${text}</p>`).join("")}
+      </details>
+    </figcaption>
+  </figure>`;
+}
+
+export function landingPage({ locale, home, articles, assets, href, svg, code, transferPath }) {
   return `<main class="landing" id="main" tabindex="-1">
     <section class="hero-band" aria-labelledby="overview">
       <div class="shell hero">
@@ -52,6 +75,7 @@ export function landingPage({ home, articles, assets, href, svg, code, transferP
         <div class="graph-orbit" aria-hidden="true">
           <canvas width="1000" height="850"></canvas>
         </div>
+        ${overviewFilm(home.film, locale, assets, svg)}
       </div>
     </section>
     <nav class="connector-band" aria-label="${articles.datasources.title}">

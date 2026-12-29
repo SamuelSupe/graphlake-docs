@@ -1,4 +1,5 @@
 export const repository = "https://github.com/SamuelSupe/graphlake";
+export const site = "https://samuelsupe.github.io/graphlake/";
 export const release = "v1.1.11";
 export const sourceDigestPrefix = "1ae4b67c7555";
 export const reference = `${repository}/blob/9e6be9a76328d39c8c34b4a7ce8fec6b70870d32`;

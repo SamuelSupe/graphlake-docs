@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { site } from "./examples.mjs";
 
 export const postgresSource = `sources:
   ledger:
@@ -24,7 +25,7 @@ export const sampleCatalog = readFileSync(
 
 export const downloadSample = `demo_dir=$(mktemp -d)
 cd "$demo_dir"
-demo_base=https://graphlake-docs.pages.dev/assets/examples/transfer
+demo_base=${site}assets/examples/transfer
 curl -fLO "$demo_base/graph.yaml"
 curl -fLO "$demo_base/accounts.csv"
 curl -fLO "$demo_base/transfers.jsonl"`;

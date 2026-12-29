@@ -1,27 +1,33 @@
 # GraphLake documentation site
 
-Product overview and English and Simplified Chinese guides for [GraphLake v1.1.11](https://github.com/SamuelSupe/graphlake/releases/tag/v1.1.11). [Live site](https://graphlake-docs.pages.dev/) · [中文文档](https://graphlake-docs.pages.dev/zh/). The product pages are at `/` and `/zh/`. The documentation indexes are at `/docs/` and `/zh/docs/`. The output can also be served under a path prefix.
+Product overview, 90-second films and bilingual guides for [GraphLake v1.1.11](https://github.com/SamuelSupe/graphlake/releases/tag/v1.1.11).
+
+[English homepage](https://samuelsupe.github.io/graphlake/) · [中文首页](https://samuelsupe.github.io/graphlake/zh/) · [Documentation](https://samuelsupe.github.io/graphlake/docs/) · [中文文档](https://samuelsupe.github.io/graphlake/zh/docs/)
 
 ## Build and preview
 
-Run from this directory with Node.js 24 and Python 3.
+From this directory, use OrbStack to build with Node.js 24 and preview under the same `/graphlake/` prefix as GitHub Pages. The preview server supports seeking in the videos.
 
 ```sh
-node build.mjs
-python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
+docker --context orbstack run --rm -v "$PWD:/site" -w /site node:24-alpine node build.mjs
+docker --context orbstack run --rm -p 127.0.0.1:4173:80 \
+  -v "$PWD/dist:/usr/share/nginx/html/graphlake:ro" nginx:alpine
 ```
 
-Open [English](http://127.0.0.1:4173/) or [中文](http://127.0.0.1:4173/zh/). Deploy the contents of `dist/` on any static host with directory index support. The build requires no package install.
+Open [English](http://127.0.0.1:4173/graphlake/) or [中文](http://127.0.0.1:4173/graphlake/zh/). The build requires no package install.
 
-## Publish to Cloudflare Pages from Codex
+## Publish to GitHub Pages
 
-Push the documentation changes to `main`. To release them, open this repository in Codex, select the **Cloudflare** plugin and give it this request.
+Push the source changes to `SamuelSupe/graphlake-docs` on `main`. The [release script](scripts/publish-pages.sh) fetches that commit and builds it in a clean temporary directory with OrbStack. Local edits are excluded. Run the dry run first to inspect the changes to the live site.
 
-> Publish the latest GitHub `main` to the production `graphlake-docs` Pages project using `./scripts/publish-pages.sh`. Verify the English and Chinese home pages and report the commit and deployment URL.
+```sh
+./scripts/publish-pages.sh --dry-run
+./scripts/publish-pages.sh
+```
 
-The [release script](scripts/publish-pages.sh) builds the fetched commit in a fresh directory and uses the plugin’s Wrangler Pages Direct Upload workflow. The production deployment records the full Git commit. Publishing is an explicit step after a push.
+Publishing requires Git push access to [`SamuelSupe/graphlake` on `gh-pages`](https://github.com/SamuelSupe/graphlake/tree/gh-pages). The script replaces the published files with the complete build and records the source commit in a new commit. GitHub Pages serves the branch root. If either branch advances during publication, fetch the latest changes and repeat the dry run before publishing again.
 
-The release machine needs Git, npm and a Wrangler login with deployment access to the existing project. If signing in for the first time, run `npx --yes wrangler@4.163.0 login`. Builds use Node.js 24 on Linux or a Node.js 24 container in OrbStack on macOS. [Cloudflare Direct Upload documentation](https://developers.cloudflare.com/pages/get-started/direct-upload/)
+After [Pages deployment](https://github.com/SamuelSupe/graphlake/actions) completes, verify both films, language switching and guide search on the live site.
 
 ## Site structure
 

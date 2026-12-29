@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { posix } from "node:path";
-import { reference, repository, release, releasePage } from "./examples.mjs";
+import { reference, repository, release, releasePage, site } from "./examples.mjs";
 import { landingPage } from "./home.mjs";
 import en from "./en.mjs";
 import zh from "./zh.mjs";
@@ -47,7 +47,7 @@ const screenshotSizes = {
 };
 const screenshotFile = (locale, name) => `${locale === "en" ? "" : "zh/"}${name}.jpg`;
 const versioned = {};
-const files = ["site.js", "site.css", "home.css", "guide.css", "network.mjs", "theme-tokens.css"];
+const files = ["site.js", "site.css", "home.css", "guide.css", "network.mjs", "player.js", "theme-tokens.css"];
 for (const locale of Object.keys(locales)) {
   for (const name of Object.keys(screenshotSizes)) files.push(screenshotFile(locale, name));
 }
@@ -289,6 +289,7 @@ try {
 </script>
 <title>${escape(title)}</title>
 <meta name="description" content="${escape(description)}">
+<link rel="canonical" href="${new URL(current, site).href}">
 <link rel="alternate" hreflang="en" href="${pageURL(current, "en", slug)}">
 <link rel="alternate" hreflang="zh-CN" href="${pageURL(current, "zh-CN", slug)}">
 <link rel="icon" href="${assets}graphlake-logo.png" type="image/png" sizes="512x512">
@@ -296,7 +297,9 @@ try {
 <link rel="stylesheet" href="${assets}${versioned["theme-tokens.css"]}">
 <link rel="stylesheet" href="${assets}${versioned["site.css"]}">
 <link rel="stylesheet" href="${assets}${versioned["guide.css"]}">
-${article ? "" : `<link rel="stylesheet" href="${assets}${versioned["home.css"]}">
+${article ? "" : `<meta property="og:image" content="${site}assets/cover-${locale}.webp">
+<link rel="stylesheet" href="${assets}${versioned["home.css"]}">
+<script src="${assets}${versioned["player.js"]}" defer></script>
 <script src="${assets}${versioned["network.mjs"]}" type="module"></script>`}
 <script src="${assets}${versioned["site.js"]}" defer></script>
 </head>
@@ -320,7 +323,7 @@ ${article ? "" : `<link rel="stylesheet" href="${assets}${versioned["home.css"]}
   </div>
 </header>
 ${isIndex ? "" : `<dialog aria-label="${ui.search}" class="search-dialog">${searchGuide()}</dialog>`}
-${article ? articlePage() : landingPage({ home, articles, assets, href, svg, code, transferPath })}
+${article ? articlePage() : landingPage({ locale, home, articles, assets, href, svg, code, transferPath })}
 <footer class="site-footer"><div class="shell footer-row">${brand}<nav aria-label="${ui.footer}">${link("docs", ui.docs)} <a href="${releasePage}">${ui.release} · ${release}</a> <a href="${repository}">GitHub${svg("external")}</a></nav></div></footer>
 </body>
 </html>
@@ -341,6 +344,7 @@ for (const [locale, content] of Object.entries(locales)) {
 }
 
 await cp(new URL("./assets/", import.meta.url), new URL("assets/", output), { recursive: true });
+await writeFile(new URL(".nojekyll", output), "");
 await Promise.all(Object.keys(locales).flatMap((locale) => pages.map(async (slug) => {
   const target = new URL(dir(locale, slug), output);
   await mkdir(target, { recursive: true });

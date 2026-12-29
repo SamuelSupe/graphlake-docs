@@ -25,6 +25,23 @@ export default {
     footer: "Resources", release: "Release notes",
   },
   home: {
+    film: {
+      name: "GraphLake product overview",
+      play: "Play the GraphLake film in English, 90 seconds",
+      download: "Download video",
+      transcript: "Read the transcript",
+      paragraphs: [
+        "Your data spans multiple systems. How do you see the connections? GraphLake connects database and lakehouse tables in one graph.",
+        "Read-only graph queries leave your source data unchanged. Analyze data across systems without migrating entire databases.",
+        "Define table relationships once in your graph model. Use the same business definitions across query languages.",
+        "Start at any node and explore its connections one step at a time. Follow the shortest path to see what connects two nodes.",
+        "Validate field mappings and relationships before publishing. As definitions change, compare versions and roll back the model.",
+        "For frequent queries, sync selected columns to a local table. Incremental refreshes reduce repeated reads from source systems.",
+        "Start on one server. Add workers as demand grows. Scale compute as needed with parallel scans and aggregations.",
+        "With MCP, AI can query the graph models your team has published. With a personal token, AI access follows your current permissions.",
+        "GraphLake. Connect your data. See how your business fits together.",
+      ],
+    },
     title: 'One graph for <span>all your data.</span>',
     description: "Trace relationships across databases and lakehouses. Query your existing tables with Cypher, SQL, or Gremlin without moving the data.",
     cta: "Build your first graph", install: "Install on Linux",
